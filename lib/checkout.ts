@@ -58,7 +58,7 @@ export async function processCheckout(body: Body): Promise<CheckoutResult> {
       shipping: ship.title,
       summary: lines.map((l) => `${l.quantity}× ${l.product.name} (T${l.size}, ${l.color})`),
       bank: {
-        alias: process.env.TRANSFER_ALIAS || "",
+        alias: process.env.TRANSFER_ALIAS || "mandatomg",
         cbu: process.env.TRANSFER_CBU || "",
         holder: process.env.TRANSFER_TITULAR || "",
       },

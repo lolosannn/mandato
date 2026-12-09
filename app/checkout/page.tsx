@@ -150,7 +150,7 @@ export default function Checkout() {
             <label className="option">
               <input type="radio" name="pay" checked={payment === "transferencia"} onChange={() => setPayment("transferencia")} />
               <span className="grow">
-                <span className="title">Transferencia bancaria · {Math.round(STORE.transferDiscount * 100)}% off</span>
+                <span className="title">Transferencia bancaria{STORE.transferDiscount > 0 && ` · ${Math.round(STORE.transferDiscount * 100)}% off`}</span>
                 <span className="sub">Te mostramos los datos al confirmar y nos mandás el comprobante por WhatsApp.</span>
               </span>
             </label>

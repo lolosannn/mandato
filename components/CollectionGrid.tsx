@@ -11,17 +11,19 @@ import { ArrowRight } from "./Icons";
 function categoryImage(id: string) {
   const rel = `/img/coleccion/${id}.webp`;
   if (fs.existsSync(path.join(process.cwd(), "public", rel))) return rel;
-  return id === "trajes" ? "/img/local-noche.webp" : null;
+  return FALLBACK[id] ?? null;
 }
+
+// Categorías sin foto propia en /img/coleccion/ que usan otra del sitio.
+const FALLBACK: Record<string, string> = { alquiler: "/img/alquiler-gala.webp" };
 
 // Encuadre de cada foto (las fotos son horizontales y algunos bloques son cuadrados).
 const FOCUS: Record<string, string> = {
   trajes: "50% 30%",
-  sacos: "60% 40%",
+  alquiler: "50% 30%",
   camisas: "45% 55%",
   pantalones: "50% 50%",
   calzado: "50% 55%",
-  chalecos: "75% 40%",
   accesorios: "80% 50%",
 };
 

@@ -566,6 +566,13 @@ textarea {
   font-weight: 500;
   color: var(--brass-text);
 }
+.price s,
+.pdp-price .amount s {
+  margin-left: 8px;
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--muted);
+}
 .product-card small {
   font-size: 13px;
   color: var(--muted);
@@ -2119,7 +2126,7 @@ details.acc ul {
   grid-column: span 2;
   grid-row: span 2;
 }
-.bento-chalecos,
+.bento-sweaters,
 .bento-accesorios {
   grid-column: span 2;
 }
@@ -2294,7 +2301,7 @@ details.acc ul {
     grid-row: span 1;
     min-height: 300px;
   }
-  .bento-chalecos,
+  .bento-sweaters,
   .bento-accesorios {
     grid-column: span 1;
   }

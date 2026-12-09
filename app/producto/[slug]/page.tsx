@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, PRODUCTS, getProduct } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, discountPct, getProduct } from "@/lib/products";
 import { money } from "@/lib/format";
 import { STORE, whatsappLink } from "@/lib/config";
 import { ProductBuy } from "@/components/AddToCart";
@@ -53,14 +53,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h1 className="display" style={{ fontSize: "clamp(34px, 3.6vw, 52px)" }}>{product.name}</h1>
           </div>
           <div className="pdp-price">
-            <span className="amount">{money(product.price)}</span>
-            <span>
-              {STORE.installments} cuotas sin interés de {money(product.price / STORE.installments)} ·{" "}
-              {money(product.price * (1 - STORE.transferDiscount))} por transferencia
+            <span className="amount">
+              {money(product.price)}
+              {discountPct(product) > 0 && <s>{money(product.listPrice!)}</s>}
             </span>
-            {product.rentalPrice && (
+            {product.rentalOnly ? (
               <span>
-                Alquiler para eventos: {money(product.rentalPrice)} · <Link href="/alquiler">Cómo funciona</Link>
+                Precio del alquiler · <Link href="/alquiler">Cómo funciona</Link>
+              </span>
+            ) : (
+              <span>
+                Hasta {STORE.installments} cuotas sin interés de {money(product.price / STORE.installments)}
+                {STORE.transferDiscount > 0 && ` · ${money(product.price * (1 - STORE.transferDiscount))} por transferencia`}
               </span>
             )}
           </div>

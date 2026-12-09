@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, discountPct } from "@/lib/products";
 import { STORE, whatsappLink } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { Reviews } from "@/components/Reviews";
@@ -11,6 +11,7 @@ import { asset } from "@/lib/asset";
 
 export default function Home() {
   const featured = PRODUCTS.filter((p) => p.featured).slice(0, 8);
+  const maxOff = Math.max(0, ...PRODUCTS.map(discountPct));
 
   return (
     <>
@@ -23,7 +24,7 @@ export default function Home() {
             <span>OFF</span>
           </p>
           <p className="promo-what">en trajes y sacos seleccionados</p>
-          <p className="promo-note">Válido por tiempo limitado · Además, {STORE.installments} cuotas sin interés</p>
+          <p className="promo-note">Válido por tiempo limitado · Además, hasta {STORE.installments} cuotas sin interés</p>
           <div className="actions">
             <Link className="btn btn-gold btn-shine" href="/tienda?categoria=trajes">Aprovechar el descuento</Link>
           </div>
@@ -48,7 +49,7 @@ export default function Home() {
           <div className="perk"><TruckIcon /><div><b>Envíos con Andreani</b><small>A todo el país, con seguimiento</small></div></div>
           <div className="perk"><ShieldIcon /><div><b>Pago 100% seguro</b><small>Tarjetas, Mercado Pago y transferencia</small></div></div>
           <div className="perk"><HangerIcon /><div><b>Venta y alquiler</b><small>El traje justo para cada ocasión</small></div></div>
-          <div className="perk"><CalendarIcon size={28} /><div><b>Turnos personalizados</b><small>Asesoramiento y prueba en el local</small></div></div>
+          <div className="perk"><CalendarIcon size={28} /><div><b>Atención personalizada</b><small>Asesoramiento y prueba en el local</small></div></div>
         </div>
       </section>
 
@@ -114,11 +115,11 @@ export default function Home() {
           <div className="stat-grid">
             <div className="stat-card"><strong>{STORE.years}</strong><span>Años en el rubro</span></div>
             <div className="stat-card"><strong>{STORE.instagramFollowers}</strong><span>Seguidores en Instagram</span></div>
-            <div className="stat-card"><strong>{STORE.installments}</strong><span>Cuotas sin interés</span></div>
+            <div className="stat-card"><strong>{STORE.installments}</strong><span>Cuotas sin interés (3 o 6)</span></div>
             {STORE.googleRating ? (
               <div className="stat-card"><strong>{STORE.googleRating.toFixed(1).replace(".", ",")}</strong><span>Calificación en Google</span></div>
             ) : (
-              <div className="stat-card"><strong>{Math.round(STORE.transferDiscount * 100)}%</strong><span>Off por transferencia</span></div>
+              <div className="stat-card"><strong>{maxOff}%</strong><span>Off en productos seleccionados</span></div>
             )}
           </div>
         </div>
@@ -129,14 +130,16 @@ export default function Home() {
 
       <Reviews />
 
-      {/* CTA turno */}
+      {/* CTA asesoramiento */}
       <section className="cta-band">
         <div className="wrap">
           <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 720 }}>
-            <h2 className="display h3" style={{ fontWeight: 600 }}>Atención personalizada, con turno y sin esperas.</h2>
-            <p>Elegí día y horario, y un asesor te espera con propuestas pensadas para vos.</p>
+            <h2 className="display h3" style={{ fontWeight: 600 }}>Atención personalizada, sin esperas.</h2>
+            <p>Escribinos por WhatsApp y un asesor te ayuda a elegir el look para tu ocasión.</p>
           </div>
-          <Link className="btn btn-dark" href="/turnos" style={{ minHeight: 56 }}>Sacar mi turno</Link>
+          <a className="btn btn-dark" href={whatsappLink("Hola Mandato! Quería que me asesoren.")} target="_blank" rel="noopener" style={{ minHeight: 56 }}>
+            <ChatIcon /> Escribinos
+          </a>
         </div>
       </section>
 

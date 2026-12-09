@@ -6,7 +6,7 @@ import { ChatIcon, ClockIcon, InstagramIcon, PinIcon } from "./Icons";
 export function VisitSection() {
   const cards = [
     { icon: <PinIcon size={24} />, label: "Dirección", value: STORE.address, sub: "Monte Grande, Buenos Aires", href: STORE.mapsUrl, cta: "Cómo llegar" },
-    { icon: <ClockIcon size={24} />, label: "Horarios", value: STORE.hours.split("·")[0].trim(), sub: STORE.hours.split("·").slice(1).join("·").trim(), href: "/turnos", cta: "Sacar turno", internal: true },
+    { icon: <ClockIcon size={24} />, label: "Horarios", value: STORE.hours.split("·")[0].trim(), sub: STORE.hours.split("·").slice(1).join("·").trim(), href: STORE.mapsUrl, cta: "Cómo llegar" },
     { icon: <ChatIcon size={24} />, label: "WhatsApp", value: "Escribinos", sub: "Consultas y reservas", href: whatsappLink("Hola Mandato! Quería hacer una consulta."), cta: "Abrir chat" },
     { icon: <InstagramIcon size={24} />, label: "Instagram", value: `@${STORE.instagram}`, sub: `${STORE.instagramFollowers} seguidores`, href: `https://instagram.com/${STORE.instagram}`, cta: "Seguinos" },
   ];
@@ -45,8 +45,9 @@ export function VisitSection() {
                 key={c.label}
                 className="visit-card rv-up"
                 style={{ transitionDelay: `${0.3 + i * 0.08}s` }}
-                href={c.internal ? asset(c.href) : c.href}
-                {...(c.internal ? {} : { target: "_blank", rel: "noopener" })}
+                href={c.href}
+                target="_blank"
+                rel="noopener"
               >
                 <span className="visit-icon">{c.icon}</span>
                 <span className="visit-label">{c.label}</span>

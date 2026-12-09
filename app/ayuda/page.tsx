@@ -55,8 +55,9 @@ export default function Ayuda() {
 
           <h2 id="pagos">Medios de pago</h2>
           <p>
-            Tarjetas de crédito y débito y dinero en cuenta a través de Mercado Pago, con {STORE.installments} cuotas sin interés.
-            Transferencia bancaria con {Math.round(STORE.transferDiscount * 100)}% de descuento. Nunca guardamos los datos de tu tarjeta.
+            Tarjetas de crédito y débito y dinero en cuenta a través de Mercado Pago, en 3 o {STORE.installments} cuotas sin interés.
+            También podés pagar por transferencia bancaria
+            {STORE.transferDiscount > 0 ? ` con ${Math.round(STORE.transferDiscount * 100)}% de descuento` : ""}. Nunca guardamos los datos de tu tarjeta.
           </p>
         </div>
       </div>

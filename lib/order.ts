@@ -15,7 +15,7 @@ export function priceCart(items: CartItem[]): PricedLine[] {
   const lines: PricedLine[] = [];
   for (const item of items) {
     const product = getProduct(item.slug);
-    if (!product) continue;
+    if (!product || product.rentalOnly) continue;
     if (!product.sizes.includes(item.size) || product.soldOut?.includes(item.size)) continue;
     if (!product.colors.some((c) => c.name === item.color)) continue;
     const quantity = Math.min(10, Math.max(1, Math.floor(Number(item.quantity) || 1)));

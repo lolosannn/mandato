@@ -73,7 +73,7 @@ export function RentalSection() {
             Elegís el traje, lo probás con un asesor y lo ajustamos a tu medida. Vos solo te ocupás de disfrutar.
           </p>
           <div className="actions rv-up" style={{ transitionDelay: "0.35s" }}>
-            <Link className="btn btn-gold btn-shine" href="/turnos?servicio=alquiler">Reservar turno</Link>
+            <Link className="btn btn-gold btn-shine" href="/alquiler">Ver precios</Link>
             <a className="btn btn-line" href={whatsappLink("Hola Mandato! Quería consultar por el alquiler de un traje.")} target="_blank" rel="noopener">
               <ChatIcon /> Consultar por WhatsApp
             </a>

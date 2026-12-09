@@ -28,7 +28,6 @@ export function Footer() {
             {CATEGORIES.map((c) => (
               <Link key={c.id} href={`/tienda?categoria=${c.id}`}>{c.name}</Link>
             ))}
-            <Link href="/alquiler">Alquiler de trajes</Link>
           </div>
           <div className="footer-col">
             <h2>Ayuda</h2>
@@ -39,7 +38,6 @@ export function Footer() {
           </div>
           <div className="footer-col">
             <h2>Mandato</h2>
-            <Link href="/turnos">Sacar turno</Link>
             <a href={whatsappLink()} target="_blank" rel="noopener">WhatsApp</a>
             <a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram</a>
             <a href={STORE.mapsUrl} target="_blank" rel="noopener">Cómo llegar</a>
