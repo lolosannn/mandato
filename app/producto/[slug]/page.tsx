@@ -63,8 +63,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </span>
             ) : (
               <span>
-                Hasta {STORE.installments} cuotas sin interés de {money(product.price / STORE.installments)}
-                {STORE.transferDiscount > 0 && ` · ${money(product.price * (1 - STORE.transferDiscount))} por transferencia`}
+                Pagás por transferencia. ¿Otro medio de pago?{" "}
+                <a href={whatsappLink(`Hola Mandato! Quiero comprar ${product.name} con otro medio de pago.`)} target="_blank" rel="noopener">Consultanos por WhatsApp</a>
               </span>
             )}
           </div>

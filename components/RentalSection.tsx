@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { whatsappLink } from "@/lib/config";
+import { RentalVisit } from "./RentalVisit";
 import { asset } from "@/lib/asset";
-import { CalendarIcon, ChatIcon, HangerIcon, SwapIcon } from "./Icons";
+import { CalendarIcon, HangerIcon, SwapIcon } from "./Icons";
 
 const OCCASIONS = ["casamiento", "graduación", "fiesta de egresados", "bautismo", "evento de empresa"];
 
 const STEPS = [
-  { title: "Reservá", text: "Sacá turno online o por WhatsApp. Ideal 2 o 3 semanas antes.", icon: <CalendarIcon size={22} /> },
+  { title: "Reservá", text: "Reservá tu prueba y vení al local. Ideal 2 o 3 semanas antes.", icon: <CalendarIcon size={22} /> },
   { title: "Probá", text: "Un asesor te arma el look completo y elegís con calma.", icon: <HangerIcon size={22} /> },
-  { title: "Ajustamos", text: "Tomamos medidas y lo dejamos como hecho a medida.", icon: <SwapIcon size={22} /> },
-  { title: "Lucite", text: "Lo retirás listo y lo devolvés después del evento.", icon: <span className="rent-star" aria-hidden="true">✦</span> },
+  { title: "Elegí", text: "Te contamos las condiciones y te llevás el que más te guste.", icon: <SwapIcon size={22} /> },
+  { title: "Lucite", text: "Lo retirás antes del evento y lo devolvés después.", icon: <span className="rent-star" aria-hidden="true">✦</span> },
 ];
 
 export function RentalSection() {
@@ -51,8 +51,8 @@ export function RentalSection() {
         <div className="rent-media">
           <img src={asset("/img/alquiler-gala.webp")} alt="Hombre con traje azul de tres piezas llegando a una gala en un palacio iluminado" loading="lazy" />
           <div className="rent-badge">
-            <strong>Prueba y ajuste</strong>
-            <span>incluidos en el alquiler</span>
+            <strong>Prueba en el local</strong>
+            <span>con un asesor</span>
           </div>
         </div>
 
@@ -70,13 +70,11 @@ export function RentalSection() {
             <span className="rent-title-end">Llegá impecable.</span>
           </h2>
           <p className="rent-lead rv-up" style={{ transitionDelay: "0.25s" }}>
-            Elegís el traje, lo probás con un asesor y lo ajustamos a tu medida. Vos solo te ocupás de disfrutar.
+            Vení al local, te probás el traje con un asesor y elegís el ideal para tu evento. Vos solo te ocupás de disfrutar.
           </p>
           <div className="actions rv-up" style={{ transitionDelay: "0.35s" }}>
-            <Link className="btn btn-gold btn-shine" href="/alquiler">Ver precios</Link>
-            <a className="btn btn-line" href={whatsappLink("Hola Mandato! Quería consultar por el alquiler de un traje.")} target="_blank" rel="noopener">
-              <ChatIcon /> Consultar por WhatsApp
-            </a>
+            <RentalVisit className="btn btn-gold btn-shine" />
+            <Link className="btn btn-line" href="/alquiler">Ver precios</Link>
           </div>
         </div>
       </div>

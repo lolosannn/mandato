@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: "MANDATO · Trajes y moda masculina premium en Monte Grande",
     template: "%s · MANDATO",
   },
-  description: `Trajes, sacos y camisas en venta y alquiler. ${STORE.years} años vistiendo a hombres que marcan la diferencia. Envíos a todo el país con Andreani. ${STORE.address}.`,
+  description: `Trajes, sacos y camisas en venta y alquiler. ${STORE.years} años vistiendo a hombres que marcan la diferencia. ${STORE.address}.`,
   icons: { icon: asset("/img/logo-colibri.png") },
   openGraph: {
     type: "website",

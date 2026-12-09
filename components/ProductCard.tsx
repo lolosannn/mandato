@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, discountPct, type Product } from "@/lib/products";
 import { money } from "@/lib/format";
-import { STORE } from "@/lib/config";
 import { ProductImage } from "./ProductImage";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -20,11 +19,7 @@ export function ProductCard({ product }: { product: Product }) {
           {money(product.price)}
           {off > 0 && <s>{money(product.listPrice!)}</s>}
         </span>
-        <small>
-          {product.rentalOnly
-            ? "Precio de alquiler · Consultá disponibilidad"
-            : `Hasta ${STORE.installments} cuotas sin interés de ${money(product.price / STORE.installments)}`}
-        </small>
+        {product.rentalOnly && <small>Precio de alquiler · Se prueba en el local</small>}
       </div>
     </Link>
   );

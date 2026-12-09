@@ -1,4 +1,3 @@
-import { STORE } from "./config";
 import { getProduct, type Product } from "./products";
 
 export type CartItem = {
@@ -28,9 +27,6 @@ export function subtotal(lines: { lineTotal: number }[]) {
   return lines.reduce((s, l) => s + l.lineTotal, 0);
 }
 
-export function transferPrice(amount: number) {
-  return Math.round(amount * (1 - STORE.transferDiscount));
-}
 
 export function newOrderId() {
   const d = new Date();

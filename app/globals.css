@@ -2880,3 +2880,66 @@ details.acc ul {
     display: none;
   }
 }
+
+/* ---------- Alquiler: confirmación de visita al local ---------- */
+.visit-confirm {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 22px 24px;
+  border: 1px solid var(--brass-text);
+  background: rgba(184, 146, 90, 0.08);
+  color: var(--ivory);
+  text-align: left;
+  animation: visit-confirm-in 0.45s ease both;
+  max-width: 560px;
+}
+.visit-confirm-check {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brass-text);
+  color: var(--ink);
+  font-weight: 700;
+}
+.visit-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.visit-confirm-body strong {
+  font-size: 18px;
+}
+.visit-confirm-body p {
+  margin: 0;
+  color: var(--muted-2);
+}
+.visit-confirm-body ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.visit-confirm-body li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.visit-confirm-body small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.visit-confirm-body a {
+  color: var(--brass-text);
+}
+@keyframes visit-confirm-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

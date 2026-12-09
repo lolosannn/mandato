@@ -13,11 +13,6 @@ export const STORE = {
   instagramFollowers: "13,7 mil",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "5491166041112",
   hours: process.env.NEXT_PUBLIC_HORARIOS || "Lun a Sáb · 10 a 14 h y 16 a 20 h",
-  // Promos comerciales: ajustar a lo que ofrezca el local.
-  installments: 6, // 3 y 6 cuotas sin interés
-  transferDiscount: 0, // sin descuento por transferencia
-  freeShippingFrom: 250000,
-  exchangeDays: 30,
   // Reseñas de Google: completar con los datos reales del perfil.
   googleRating: null as number | null,
   googleReviewsCount: null as number | null,

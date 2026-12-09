@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { ProductImage } from "@/components/ProductImage";
-import { ShippingCalculator } from "@/components/ShippingCalculator";
 import { getProduct } from "@/lib/products";
 import { money } from "@/lib/format";
 import { STORE } from "@/lib/config";
@@ -58,24 +57,10 @@ export default function Carrito() {
             <dl className="totals">
               <dt>Subtotal</dt>
               <dd>{money(subtotal)}</dd>
-              {STORE.transferDiscount > 0 && (
-                <>
-                  <dt>Por transferencia</dt>
-                  <dd>{money(subtotal * (1 - STORE.transferDiscount))}</dd>
-                </>
-              )}
             </dl>
-            {subtotal < STORE.freeShippingFrom ? (
-              <p style={{ margin: 0, fontSize: 14, color: "var(--muted-2)" }}>
-                Te faltan {money(STORE.freeShippingFrom - subtotal)} para el <b style={{ color: "var(--ivory)" }}>envío gratis</b>.
-              </p>
-            ) : (
-              <p style={{ margin: 0, fontSize: 14, color: "var(--brass-text)" }}>¡Tu compra tiene envío gratis!</p>
-            )}
-            <ShippingCalculator items={items} />
             <Link className="btn btn-gold btn-block" href="/checkout" style={{ minHeight: 58 }}>Finalizar compra</Link>
             <span style={{ fontSize: 13, color: "var(--muted)" }}>
-              Hasta {STORE.installments} cuotas sin interés de {money(subtotal / STORE.installments)}
+              Pagás por transferencia u otro medio que coordinamos por WhatsApp. Retiro gratis en {STORE.address}.
             </span>
           </aside>
         </div>

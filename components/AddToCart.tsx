@@ -5,9 +5,9 @@ import { useState } from "react";
 import { discountPct, type Product } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
-import { ShippingCalculator } from "./ShippingCalculator";
+import { RentalVisit } from "./RentalVisit";
 import { ChatIcon } from "./Icons";
-import { STORE, whatsappLink } from "@/lib/config";
+import { whatsappLink } from "@/lib/config";
 
 // Galería + selector de color/talle/cantidad + carrito, sincronizados por el color elegido.
 export function ProductBuy({ product, children }: { product: Product; children: React.ReactNode }) {
@@ -54,7 +54,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
       <div className="pdp-info">
         {children}
 
-        {product.colors.length > 0 && (
+        {product.colors.length > 0 && !product.rentalOnly && (
           <fieldset>
             <legend style={{ fontSize: 13 }}>
               Color: <span style={{ color: "var(--brass-text)" }}>{color.name}</span>
@@ -69,6 +69,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           </fieldset>
         )}
 
+        {!product.rentalOnly && (
         <fieldset>
           <legend style={{ fontSize: 13, display: "flex", gap: 16 }}>
             Talle {product.sizes.length > 1 && <Link href="/ayuda#talles" style={{ textTransform: "none", letterSpacing: 0 }}>Guía de talles</Link>}
@@ -85,11 +86,10 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           </div>
           {error && <p className="error" role="alert" style={{ margin: "10px 0 0" }}>{error}</p>}
         </fieldset>
+        )}
 
         {product.rentalOnly ? (
-          <a className="btn btn-gold" href={ask("Quería consultar por el alquiler")} target="_blank" rel="noopener">
-            <ChatIcon /> Consultar disponibilidad
-          </a>
+          <RentalVisit product={product.name} />
         ) : (
           <>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
@@ -106,7 +106,9 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           <ChatIcon /> Consultar por WhatsApp
         </a>
 
-        <ShippingCalculator items={[{ slug: product.slug, size: size || product.sizes[0], color: color.name, quantity: qty }]} />
+        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>
+          Stock y talles sujetos a disponibilidad: te lo confirmamos antes de preparar tu pedido. Si tenés dudas, probátelo en el local.
+        </p>
           </>
         )}
 
@@ -122,7 +124,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           <details className="acc">
             <summary>Cambios y devoluciones</summary>
             <p>
-              Tenés {STORE.exchangeDays} días para cambiar talle o color en el local o por envío. <Link href="/ayuda#cambios">Ver condiciones</Link>.
+              Los cambios de talle o color se hacen en el local. <Link href="/ayuda#cambios">Ver más</Link>.
             </p>
           </details>
         </div>

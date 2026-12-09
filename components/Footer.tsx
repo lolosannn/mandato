@@ -31,7 +31,7 @@ export function Footer() {
           </div>
           <div className="footer-col">
             <h2>Ayuda</h2>
-            <Link href="/ayuda#envios">Envíos con Andreani</Link>
+            <Link href="/ayuda#envios">Envíos y retiro</Link>
             <Link href="/ayuda#cambios">Cambios y devoluciones</Link>
             <Link href="/ayuda#talles">Guía de talles</Link>
             <Link href="/ayuda#pagos">Medios de pago</Link>
@@ -46,11 +46,8 @@ export function Footer() {
         <div className="wrap footer-bottom">
           <span>© {new Date().getFullYear()} MANDATO®. Todos los derechos reservados.</span>
           <div className="chips">
-            <span className="chip">Mercado Pago</span>
-            <span className="chip">Visa</span>
-            <span className="chip">Mastercard</span>
             <span className="chip">Transferencia</span>
-            <span className="chip">Envíos Andreani</span>
+            <span className="chip">Retiro en el local</span>
           </div>
         </div>
       </footer>

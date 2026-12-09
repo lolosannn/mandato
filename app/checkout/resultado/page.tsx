@@ -25,36 +25,28 @@ function Resultado() {
 
   useEffect(() => {
     if (!ready) return;
-    if (estado === "aprobado" || estado === "pendiente" || estado === "transferencia") clear();
-    if (estado === "transferencia") {
-      try {
-        const raw = sessionStorage.getItem("mandato-last-order");
-        if (raw) setOrder(JSON.parse(raw));
-      } catch {}
-    }
+    if (estado === "transferencia" || estado === "whatsapp") clear();
+    try {
+      const raw = sessionStorage.getItem("mandato-last-order");
+      if (raw) setOrder(JSON.parse(raw));
+    } catch {}
   }, [estado, ready, clear]);
 
-  let title = "¡Gracias por tu compra!";
-  let text = "Tu pago fue aprobado. Te enviamos el detalle por email y te avisamos cuando tu pedido esté en camino.";
-  let wa = `Hola Mandato! Hice el pedido ${pedido} y quería coordinar la entrega.`;
-  if (estado === "pendiente") {
-    title = "Tu pago está pendiente";
-    text = "Mercado Pago está procesando el pago. Apenas se acredite, preparamos tu pedido.";
-  } else if (estado === "rechazado") {
-    title = "El pago no se pudo completar";
-    text = "No se realizó ningún cobro. Podés intentar de nuevo con otro medio de pago o escribirnos y te ayudamos.";
-    wa = `Hola Mandato! Tuve un problema al pagar el pedido ${pedido}.`;
+  const withShipping = order?.shipping.startsWith("Envío") ?? false;
+  const lines = order
+    ? [...order.summary, `Entrega: ${order.shipping}`, `Total: ${money(order.total)}${withShipping ? " + envío" : ""}`]
+    : [];
+  let title = "¡Pedido recibido!";
+  let text = "Escribinos por WhatsApp y coordinamos el pago y la entrega.";
+  let wa = [`Hola Mandato! Hice el pedido ${pedido}.`, ...lines].join("\n");
+  if (estado === "whatsapp") {
+    title = "¡Ya casi está!";
+    text = "Mandanos el pedido por WhatsApp y coordinamos el medio de pago, el stock y la entrega.";
+    wa = [`Hola Mandato! Soy ${order?.customer ?? ""}. Quiero hacer este pedido (${pedido}) y pagar con otro medio:`, ...lines].join("\n");
   } else if (estado === "transferencia") {
     title = "¡Pedido reservado!";
-    text = "Transferí el total y mandanos el comprobante por WhatsApp. Apenas lo confirmemos, preparamos tu pedido.";
-    if (order) {
-      wa = [
-        `Hola Mandato! Soy ${order.customer ?? ""}. Te envío el comprobante del pedido ${order.orderId}:`,
-        ...order.summary,
-        `Entrega: ${order.shipping}`,
-        `Total: ${money(order.total)}`,
-      ].join("\n");
-    }
+    text = "Transferí el total y mandanos el comprobante por WhatsApp. Apenas lo confirmemos, te avisamos para retirarlo o coordinar el envío.";
+    wa = [`Hola Mandato! Soy ${order?.customer ?? ""}. Te envío el comprobante del pedido ${pedido}:`, ...lines].join("\n");
   }
 
   return (
@@ -68,7 +60,7 @@ function Resultado() {
           <div style={{ background: "var(--ink)", color: "var(--ivory)", padding: 28, display: "flex", flexDirection: "column", gap: 14 }}>
             <span className="caps" style={{ fontSize: 13, color: "var(--brass-text)" }}>Datos para transferir</span>
             <dl className="info-list">
-              <dt>Total</dt><dd style={{ fontSize: 22, color: "var(--brass-text)" }}>{money(order.total)}</dd>
+              <dt>Total</dt><dd style={{ fontSize: 22, color: "var(--brass-text)" }}>{money(order.total)}{withShipping ? " + envío (te lo pasamos por WhatsApp)" : ""}</dd>
               {order.bank.alias && (<><dt>Alias</dt><dd>{order.bank.alias}</dd></>)}
               {order.bank.cbu && (<><dt>CBU</dt><dd>{order.bank.cbu}</dd></>)}
               {order.bank.holder && (<><dt>Titular</dt><dd>{order.bank.holder}</dd></>)}
@@ -81,13 +73,9 @@ function Resultado() {
 
         <div className="actions">
           <a className="btn btn-dark" href={whatsappLink(wa)} target="_blank" rel="noopener">
-            {estado === "transferencia" ? "Enviar comprobante por WhatsApp" : "Escribinos por WhatsApp"}
+            {estado === "transferencia" ? "Enviar comprobante por WhatsApp" : estado === "whatsapp" ? "Enviar pedido por WhatsApp" : "Escribinos por WhatsApp"}
           </a>
-          {estado === "rechazado" ? (
-            <Link className="btn" style={{ border: "1px solid var(--text-dark)", color: "var(--text-dark)" }} href="/checkout">Intentar de nuevo</Link>
-          ) : (
-            <Link className="btn" style={{ border: "1px solid var(--text-dark)", color: "var(--text-dark)" }} href="/tienda">Seguir comprando</Link>
-          )}
+          <Link className="btn" style={{ border: "1px solid var(--text-dark)", color: "var(--text-dark)" }} href="/tienda">Seguir comprando</Link>
         </div>
         <p style={{ margin: 0, fontSize: 14, color: "var(--muted-dark)" }}>
           {STORE.addressFull} · {STORE.hours}
