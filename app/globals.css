@@ -2873,3 +2873,551 @@ details.acc ul {
     display: none;
   }
 }
+
+/* =========================================================
+   Celular: adaptación completa
+   ========================================================= */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  overflow-x: clip;
+}
+.prose td,
+.info-list dd {
+  overflow-wrap: anywhere;
+}
+.wa-float {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* En pantallas táctiles, los efectos de "pasar el cursor" no quedan pegados al tocar */
+@media (hover: none) {
+  .value-card:hover,
+  .stat-card:hover {
+    background: var(--paper);
+    border-color: #e2dace;
+    color: inherit;
+    transform: none;
+    box-shadow: none;
+  }
+  .value-card:hover::before,
+  .stat-card:hover::before {
+    width: 0;
+  }
+  .value-card:hover .value-num {
+    color: var(--brass-dark);
+  }
+  .value-card:hover .value-num::after {
+    width: 32px;
+  }
+  .value-card:hover p {
+    color: #4a4640;
+  }
+  .stat-card:hover span {
+    color: var(--muted-dark);
+  }
+  .rv-card:hover {
+    transform: none;
+    border-color: var(--line);
+    background: var(--ink-2);
+  }
+  .product-card:hover .ph img.photo,
+  .visit-photo:hover img,
+  .bento-tile.has-photo:hover .bento-photo {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Portada: que el botón entre en la primera pantalla */
+  .hero > .hero-copy.hero-promo {
+    padding-top: 160px;
+    padding-bottom: 32px;
+    gap: 10px;
+  }
+  .hero {
+    min-height: calc(100svh - 110px);
+  }
+  .promo-off strong {
+    font-size: min(104px, 27vw);
+  }
+  .promo-off span {
+    font-size: min(34px, 9vw);
+  }
+  .promo-what {
+    font-size: min(24px, 6.4vw);
+  }
+  .promo-note {
+    font-size: 14px;
+  }
+  .hero-promo .actions {
+    margin-top: 6px;
+    /* deja lugar para el botón de WhatsApp */
+    padding-right: 62px;
+  }
+  .hero-promo .actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Botones: menos espaciado entre letras y que no se corten */
+  .btn {
+    padding: 0 20px;
+    letter-spacing: 0.12em;
+    font-size: 13px;
+  }
+  .actions .btn {
+    flex: 1 1 100%;
+  }
+  .wa-float {
+    width: 50px;
+    height: 50px;
+  }
+  .wa-float svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Secciones algo más compactas */
+  .section {
+    padding: 56px 0;
+  }
+  .section-head {
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .split-body {
+    gap: 20px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  /* Tienda: categorías en una fila que se desliza */
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--gutter)) 28px;
+    padding: 0 var(--gutter) 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .filter {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  /* Tarjetas de producto */
+  .product-card {
+    gap: 10px;
+  }
+  .product-card .cat {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+  .price {
+    font-size: 16px;
+  }
+  .product-card small {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Manifiesto */
+  .manifesto .wrap {
+    gap: 32px;
+  }
+  .manifesto-head {
+    padding-bottom: 28px;
+  }
+  .value-grid {
+    gap: 10px;
+  }
+  .value-card {
+    padding: 24px 22px;
+    gap: 10px;
+  }
+  .value-num::after {
+    margin-top: 12px;
+  }
+  .value-card h3 {
+    font-size: 26px;
+    margin-top: 4px;
+  }
+  .value-card p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .stat-grid {
+    gap: 10px;
+  }
+
+  /* Reseñas */
+  .reviews-section .section-head {
+    margin-bottom: 28px;
+  }
+  .rating-box {
+    padding: 12px 16px;
+  }
+  .rv-card {
+    width: 82vw;
+    height: 230px;
+    padding: 20px;
+  }
+
+  /* Banda de turno */
+  .cta-band .wrap {
+    padding-top: 40px;
+    padding-bottom: 40px;
+    gap: 20px;
+  }
+  .cta-band .btn {
+    width: 100%;
+  }
+  .cta-band p {
+    font-size: 15.5px;
+  }
+
+  /* Visitanos */
+  .visit {
+    padding: 56px 0;
+  }
+  .visit-head {
+    margin-bottom: 28px;
+  }
+  .visit-lead {
+    font-size: 16px;
+  }
+  .visit-grid {
+    gap: 10px;
+  }
+  .visit-photo {
+    height: 240px;
+  }
+  .visit-map {
+    height: 260px;
+  }
+  .visit-value {
+    font-size: 19px;
+  }
+  .visit-sub {
+    font-size: 14px;
+  }
+  .visit-label,
+  .visit-cta {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  /* Pie: la marca arriba y los links en dos columnas */
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 20px;
+    padding-top: 48px;
+    padding-bottom: 32px;
+  }
+  .footer-top > .footer-col:first-child {
+    grid-column: 1 / -1;
+  }
+  .footer-col {
+    font-size: 14.5px;
+    gap: 0;
+  }
+  .footer-col h2 {
+    margin-bottom: 6px;
+  }
+  .footer-col a {
+    padding: 7px 0;
+  }
+  .footer-top > .footer-col:first-child {
+    gap: 16px !important;
+  }
+  .footer-bottom {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
+  .chip {
+    font-size: 12px;
+  }
+
+  /* Ficha de producto */
+  .breadcrumb {
+    padding: 16px 0;
+    font-size: 12px;
+  }
+  .pdp {
+    gap: 28px;
+    padding-bottom: 64px;
+  }
+  .pdp-info {
+    gap: 22px;
+  }
+  .pdp-price .amount {
+    font-size: 28px;
+  }
+  .sizes {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  }
+  .panel {
+    padding: 18px 16px;
+  }
+  .inline-form .input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .inline-form .btn {
+    flex: 0 0 auto;
+    padding: 0 16px;
+  }
+
+  /* Aviso "se agregó al carrito": ancho completo, sobre el botón de WhatsApp */
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+
+  /* Carrito */
+  .cart-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 8px;
+    padding: 18px 0;
+  }
+  .cart-row .cart-thumb {
+    grid-row: 1 / span 2;
+  }
+  .cart-row .ph {
+    width: 88px;
+    height: 116px;
+    padding: 6px;
+  }
+  .cart-row .cart-info a {
+    font-size: 16px !important;
+  }
+  .cart-row .cart-info > span {
+    font-size: 13px !important;
+  }
+  .cart-row .cart-price {
+    grid-column: 2;
+    font-size: 16px !important;
+  }
+
+  /* Checkout y resumen */
+  .checkout {
+    gap: 32px;
+    padding-top: 28px;
+    padding-bottom: 72px;
+  }
+  .checkout > form,
+  .checkout > .main {
+    gap: 32px;
+  }
+  .summary {
+    padding: 24px 18px;
+    gap: 18px;
+    margin: 0 calc(-1 * var(--gutter));
+  }
+  .summary h2 {
+    font-size: 28px !important;
+  }
+  .summary .btn {
+    min-height: 54px !important;
+  }
+  .option {
+    padding: 14px;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .option .title {
+    font-size: 15px;
+  }
+  .option .sub {
+    font-size: 13px;
+  }
+  legend {
+    font-size: 14px;
+    letter-spacing: 0.14em;
+  }
+
+  /* Turnos */
+  .booking {
+    gap: 32px !important;
+    padding-bottom: 72px !important;
+  }
+  .booking > div:first-child {
+    gap: 36px !important;
+  }
+  .services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .service {
+    min-height: 0;
+    padding: 14px 12px;
+    gap: 6px;
+  }
+  .service b {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .service span {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .service small {
+    font-size: 11px;
+  }
+  .calendar {
+    padding: 14px 10px;
+  }
+  .cal-title {
+    font-size: 21px;
+  }
+  .day {
+    height: 42px;
+  }
+  .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .aside-ivory {
+    position: static;
+    padding: 24px 18px;
+    margin: 0 calc(-1 * var(--gutter));
+  }
+  .aside-ivory .info-list {
+    gap: 10px 16px;
+    font-size: 15px;
+  }
+
+  /* Ayuda */
+  .prose {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .prose h2 {
+    font-size: 28px;
+    margin-top: 40px;
+  }
+  .prose th,
+  .prose td {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}
+
+/* Celulares angostos (320–380 px) */
+@media (max-width: 380px) {
+  .header .wrap {
+    gap: 8px;
+    min-height: 64px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .brand span {
+    font-size: 16px;
+    letter-spacing: 0.2em;
+  }
+  .header-actions .icon-btn {
+    width: 40px;
+  }
+  .announce {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .h1 {
+    font-size: 38px;
+  }
+  .h2 {
+    font-size: 30px;
+  }
+  .grid {
+    gap: 24px 10px;
+  }
+  .product-card .name {
+    font-size: 14px;
+  }
+  .bento-name {
+    font-size: 19px;
+  }
+  .bento-calzado .bento-name,
+  .bento-sacos .bento-name {
+    font-size: 18px;
+  }
+  .bento-trajes .bento-name {
+    font-size: 34px;
+  }
+  .bento-cta {
+    font-size: 10px;
+    gap: 8px;
+  }
+  .bento-arrow {
+    width: 30px;
+    height: 30px;
+  }
+  .bento-tile {
+    padding: 14px 12px;
+  }
+  .stat-card strong {
+    font-size: 28px;
+  }
+  .visit-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sizes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal-dow {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+  }
+}
+/* Botón dorado dentro del resumen: texto oscuro legible (antes heredaba el dorado de los links) */
+.summary a.btn-gold,
+.summary a.btn-gold:hover {
+  color: var(--ink);
+}
+@media (max-width: 380px) {
+  .hero-promo .actions .btn {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 0 12px;
+  }
+  .bento-cta {
+    white-space: nowrap;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    gap: 6px;
+  }
+  .bento-arrow {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+}

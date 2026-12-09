@@ -164,7 +164,7 @@ export default function Checkout() {
             return (
               <div className="summary-line" key={`${it.slug}-${it.size}-${it.color}`}>
                 <ProductImage product={p} colorHex={p.colors.find((c) => c.name === it.color)?.hex} showName={false} />
-                <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4, fontSize: 15 }}>
+                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 15 }}>
                   <span>{p.name}</span>
                   <span style={{ fontSize: 13, color: "var(--muted)" }}>Talle {it.size} · {it.color} · ×{it.quantity}</span>
                   <span style={{ marginTop: "auto" }}>{money(p.price * it.quantity)}</span>

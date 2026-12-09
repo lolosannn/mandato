@@ -31,10 +31,10 @@ export default function Carrito() {
               const hex = p.colors.find((c) => c.name === it.color)?.hex;
               return (
                 <div className="cart-row" key={`${it.slug}-${it.size}-${it.color}`}>
-                  <Link href={`/producto/${p.slug}`} aria-label={p.name}>
+                  <Link className="cart-thumb" href={`/producto/${p.slug}`} aria-label={p.name}>
                     <ProductImage product={p} colorHex={hex} showName={false} />
                   </Link>
-                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className="cart-info" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
                     <Link href={`/producto/${p.slug}`} style={{ color: "inherit", textDecoration: "none", fontSize: 18 }}>{p.name}</Link>
                     <span style={{ fontSize: 14, color: "var(--muted-dark)" }}>Talle {it.size} · {it.color}</span>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", marginTop: "auto" }}>
@@ -46,7 +46,7 @@ export default function Carrito() {
                       <button className="link-btn" onClick={() => remove(i)}>Quitar</button>
                     </div>
                   </div>
-                  <span style={{ fontSize: 17, fontWeight: 500, whiteSpace: "nowrap" }}>{money(p.price * it.quantity)}</span>
+                  <span className="cart-price" style={{ fontSize: 17, fontWeight: 500, whiteSpace: "nowrap" }}>{money(p.price * it.quantity)}</span>
                 </div>
               );
             })}

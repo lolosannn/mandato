@@ -87,7 +87,7 @@ export function Booking({ initialService, productName }: { initialService?: stri
   }
 
   return (
-    <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 40, paddingBottom: 112, alignItems: "flex-start" }}>
+    <div className="wrap booking" style={{ display: "flex", flexWrap: "wrap", gap: 40, paddingBottom: 112, alignItems: "flex-start" }}>
       <div style={{ flex: "1.6 1 580px", minWidth: 0, display: "flex", flexDirection: "column", gap: 44 }}>
         <fieldset>
           <legend>1 · ¿Qué necesitás?</legend>
