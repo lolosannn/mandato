@@ -26,9 +26,9 @@ export function Header() {
     <>
       <div className="announce">
         <div className="wrap">
-          <span>Envíos a todo el país con Andreani</span>
-          <span>{STORE.installments} cuotas sin interés</span>
-          <span>{Math.round(STORE.transferDiscount * 100)}% off por transferencia</span>
+          <span>Retiro gratis en el local</span>
+          <span>Pagá por transferencia</span>
+          <span>{STORE.address}</span>
         </div>
       </div>
       <header className="header">

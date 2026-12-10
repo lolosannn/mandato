@@ -11,13 +11,8 @@ export const STORE = {
     "https://www.google.com/maps?q=Alem+131+Monte+Grande+Buenos+Aires&output=embed",
   instagram: "mandatoarg",
   instagramFollowers: "13,7 mil",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "5491100000000",
-  hours: process.env.NEXT_PUBLIC_HORARIOS || "Lun a Sáb · 10 a 13 h y 16 a 20 h",
-  // Promos comerciales: ajustar a lo que ofrezca el local.
-  installments: 3,
-  transferDiscount: 0.1,
-  freeShippingFrom: 250000,
-  exchangeDays: 30,
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "5491166041112",
+  hours: process.env.NEXT_PUBLIC_HORARIOS || "Lun a Sáb · 10 a 14 h y 16 a 20 h",
   // Reseñas de Google: completar con los datos reales del perfil.
   googleRating: null as number | null,
   googleReviewsCount: null as number | null,

@@ -1,4 +1,3 @@
-import { STORE } from "./config";
 import { getProduct, type Product } from "./products";
 
 export type CartItem = {
@@ -15,7 +14,7 @@ export function priceCart(items: CartItem[]): PricedLine[] {
   const lines: PricedLine[] = [];
   for (const item of items) {
     const product = getProduct(item.slug);
-    if (!product) continue;
+    if (!product || product.rentalOnly) continue;
     if (!product.sizes.includes(item.size) || product.soldOut?.includes(item.size)) continue;
     if (!product.colors.some((c) => c.name === item.color)) continue;
     const quantity = Math.min(10, Math.max(1, Math.floor(Number(item.quantity) || 1)));
@@ -28,9 +27,6 @@ export function subtotal(lines: { lineTotal: number }[]) {
   return lines.reduce((s, l) => s + l.lineTotal, 0);
 }
 
-export function transferPrice(amount: number) {
-  return Math.round(amount * (1 - STORE.transferDiscount));
-}
 
 export function newOrderId() {
   const d = new Date();

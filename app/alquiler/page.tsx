@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PRODUCTS } from "@/lib/products";
-import { STORE, whatsappLink } from "@/lib/config";
+import { STORE } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
-import { ChatIcon } from "@/components/Icons";
+import { RentalVisit } from "@/components/RentalVisit";
 import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
   title: "Alquiler de trajes",
-  description: `Alquiler de trajes para casamientos, graduaciones y eventos en ${STORE.address}. Prueba y ajuste incluidos.`,
+  description: `Alquiler de trajes para casamientos, graduaciones y eventos en ${STORE.address}. Probalo en el local.`,
 };
 
 export default function Alquiler() {
-  const rentals = PRODUCTS.filter((p) => p.rentalPrice);
+  const rentals = PRODUCTS.filter((p) => p.rentalOnly);
   return (
     <>
       <section className="split">
@@ -22,13 +21,10 @@ export default function Alquiler() {
             Llegá impecable a <em>tu gran día.</em>
           </h1>
           <p className="lead">
-            Casamientos, graduaciones, fiestas y eventos de empresa. Elegís el traje, lo probás con un asesor y lo ajustamos para que te quede como hecho a medida.
+            Casamientos, graduaciones, fiestas y eventos de empresa. Reservá tu prueba, vení al local y elegí el traje con un asesor. Te contamos todas las condiciones en persona.
           </p>
           <div className="actions">
-            <Link className="btn btn-gold" href="/turnos?servicio=alquiler">Reservar turno</Link>
-            <a className="btn btn-line" href={whatsappLink("Hola Mandato! Quería consultar por el alquiler de un traje.")} target="_blank" rel="noopener">
-              <ChatIcon /> Consultar disponibilidad
-            </a>
+            <RentalVisit />
           </div>
         </div>
         <div className="split-media">
@@ -40,9 +36,9 @@ export default function Alquiler() {
         <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 40 }}>
           <h2 className="display h2">Cómo funciona</h2>
           <div className="pillars">
-            <div className="pillar"><span className="num">1.</span><h3>Reservá</h3><p>Sacá turno online o por WhatsApp. Te recomendamos venir 2 o 3 semanas antes del evento.</p></div>
-            <div className="pillar"><span className="num">2.</span><h3>Probá y ajustá</h3><p>Te asesoramos en el local, elegís el traje y tomamos las medidas para los ajustes.</p></div>
-            <div className="pillar"><span className="num">3.</span><h3>Retirá y devolvé</h3><p>Lo retirás listo antes del evento y lo devolvés después. Nosotros nos ocupamos de la limpieza.</p></div>
+            <div className="pillar"><span className="num">1.</span><h3>Reservá</h3><p>Reservá tu prueba y acercate al local. Te recomendamos venir 2 o 3 semanas antes del evento.</p></div>
+            <div className="pillar"><span className="num">2.</span><h3>Probá y elegí</h3><p>Te asesoramos en el local, te probás los trajes y elegís el ideal para tu evento.</p></div>
+            <div className="pillar"><span className="num">3.</span><h3>Retirá y devolvé</h3><p>Lo retirás antes del evento y lo devolvés después. Las condiciones te las explicamos en el local.</p></div>
           </div>
         </div>
       </section>
@@ -53,7 +49,7 @@ export default function Alquiler() {
             <div className="section-head">
               <div>
                 <p className="eyebrow">Disponibles para alquilar</p>
-                <h2 className="display h2">Trajes en alquiler</h2>
+                <h2 className="display h2">Ambos y smokings en alquiler</h2>
               </div>
             </div>
             <div className="grid">

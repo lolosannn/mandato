@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Product } from "@/lib/products";
+import { discountPct, type Product } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import { ProductImage } from "./ProductImage";
-import { ShippingCalculator } from "./ShippingCalculator";
-import { CalendarIcon } from "./Icons";
-import { STORE } from "@/lib/config";
+import { RentalVisit } from "./RentalVisit";
+import { ChatIcon } from "./Icons";
+import { whatsappLink } from "@/lib/config";
 
 // Galería + selector de color/talle/cantidad + carrito, sincronizados por el color elegido.
 export function ProductBuy({ product, children }: { product: Product; children: React.ReactNode }) {
@@ -29,6 +29,9 @@ export function ProductBuy({ product, children }: { product: Product; children: 
   }
 
   const thumbs = product.images.length > 1 ? product.images : [];
+  const off = discountPct(product);
+  const ask = (msg: string) =>
+    whatsappLink(`Hola Mandato! ${msg}: ${product.name}${size ? ` (talle ${size})` : ""}`);
 
   return (
     <div className="pdp">
@@ -43,22 +46,15 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           </div>
         )}
         <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
-          {product.tag && <span className={`tag${product.tag === "Oferta" ? " red" : ""}`}>{product.tag}</span>}
+          {off > 0 ? <span className="tag red">-{off}%</span> : product.tag && <span className="tag">{product.tag}</span>}
           <ProductImage product={product} index={photo} colorHex={color.hex} priority />
-          {product.credit && (
-            <p className="photo-credit">
-              Foto de referencia:{" "}
-              <a href={product.credit.authorUrl} target="_blank" rel="noopener">{product.credit.author}</a> en{" "}
-              <a href={product.credit.photoUrl} target="_blank" rel="noopener">Unsplash</a>
-            </p>
-          )}
         </div>
       </div>
 
       <div className="pdp-info">
         {children}
 
-        {product.colors.length > 0 && (
+        {product.colors.length > 0 && !product.rentalOnly && (
           <fieldset>
             <legend style={{ fontSize: 13 }}>
               Color: <span style={{ color: "var(--brass-text)" }}>{color.name}</span>
@@ -73,6 +69,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           </fieldset>
         )}
 
+        {!product.rentalOnly && (
         <fieldset>
           <legend style={{ fontSize: 13, display: "flex", gap: 16 }}>
             Talle {product.sizes.length > 1 && <Link href="/ayuda#talles" style={{ textTransform: "none", letterSpacing: 0 }}>Guía de talles</Link>}
@@ -89,7 +86,12 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           </div>
           {error && <p className="error" role="alert" style={{ margin: "10px 0 0" }}>{error}</p>}
         </fieldset>
+        )}
 
+        {product.rentalOnly ? (
+          <RentalVisit product={product.name} />
+        ) : (
+          <>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <div className="qty">
             <button type="button" aria-label="Restar uno" onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
@@ -100,11 +102,15 @@ export function ProductBuy({ product, children }: { product: Product; children: 
             Agregar al carrito
           </button>
         </div>
-        <Link className="btn btn-line" href={`/turnos?servicio=${product.rentalPrice ? "alquiler" : "asesoramiento"}&producto=${product.slug}`}>
-          <CalendarIcon /> Probármelo en el local
-        </Link>
+        <a className="btn btn-line" href={ask("Tengo una consulta sobre")} target="_blank" rel="noopener">
+          <ChatIcon /> Consultar por WhatsApp
+        </a>
 
-        <ShippingCalculator items={[{ slug: product.slug, size: size || product.sizes[0], color: color.name, quantity: qty }]} />
+        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>
+          Stock y talles sujetos a disponibilidad: te lo confirmamos antes de preparar tu pedido. Si tenés dudas, probátelo en el local.
+        </p>
+          </>
+        )}
 
         <div style={{ borderTop: "1px solid var(--line)" }}>
           <details className="acc" open>
@@ -118,7 +124,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           <details className="acc">
             <summary>Cambios y devoluciones</summary>
             <p>
-              Tenés {STORE.exchangeDays} días para cambiar talle o color en el local o por envío. <Link href="/ayuda#cambios">Ver condiciones</Link>.
+              Los cambios de talle o color se hacen en el local. <Link href="/ayuda#cambios">Ver más</Link>.
             </p>
           </details>
         </div>

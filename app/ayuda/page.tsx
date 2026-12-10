@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { STORE, whatsappLink } from "@/lib/config";
-import { money } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Ayuda",
-  description: "Envíos con Andreani, cambios y devoluciones, guía de talles y medios de pago.",
+  description: "Envíos y retiro, cambios y devoluciones, guía de talles y medios de pago.",
 };
 
 export default function Ayuda() {
@@ -14,17 +13,16 @@ export default function Ayuda() {
         <p className="eyebrow">Ayuda</p>
         <h1 className="display h2" style={{ marginTop: 12 }}>Comprá con tranquilidad</h1>
         <div className="prose">
-          <h2 id="envios">Envíos con Andreani</h2>
+          <h2 id="envios">Envíos y retiro</h2>
+          <p>Podés retirar tu compra sin cargo en {STORE.addressFull} ({STORE.hours}). Te avisamos por WhatsApp cuando esté lista.</p>
           <p>
-            Enviamos a todo el país con Andreani, a domicilio o a sucursal. El costo se calcula con tu código postal en la ficha del producto, en el carrito o al finalizar la compra.
-            Las compras desde {money(STORE.freeShippingFrom)} tienen envío gratis. Despachamos dentro de las 48 h hábiles de acreditado el pago y te enviamos el número de seguimiento por email.
+            Si preferís recibirla en tu casa, elegí envío a domicilio al finalizar la compra y coordinamos el costo y la fecha por{" "}
+            <a href={whatsappLink("Hola Mandato! Quería consultar por un envío.")} target="_blank" rel="noopener">WhatsApp</a>.
           </p>
-          <p>También podés retirar sin cargo en {STORE.addressFull} ({STORE.hours}).</p>
 
           <h2 id="cambios">Cambios y devoluciones</h2>
           <p>
-            Tenés {STORE.exchangeDays} días desde que recibís tu compra para cambiar talle o color, con la prenda sin uso y con etiqueta. El cambio en el local no tiene costo.
-            Si preferís hacerlo por envío, escribinos por <a href={whatsappLink("Hola Mandato! Quiero hacer un cambio.")} target="_blank" rel="noopener">WhatsApp</a> y te indicamos cómo.
+            Los cambios de talle o color se hacen en el local, con la prenda sin uso y con etiqueta. Acercate y te explicamos las condiciones.
           </p>
           <p>
             Por la Ley de Defensa del Consumidor, en compras online tenés 10 días corridos para arrepentirte de la compra (botón de arrepentimiento).
@@ -55,8 +53,9 @@ export default function Ayuda() {
 
           <h2 id="pagos">Medios de pago</h2>
           <p>
-            Tarjetas de crédito y débito y dinero en cuenta a través de Mercado Pago, con {STORE.installments} cuotas sin interés.
-            Transferencia bancaria con {Math.round(STORE.transferDiscount * 100)}% de descuento. Nunca guardamos los datos de tu tarjeta.
+            En la tienda online pagás por transferencia bancaria: al confirmar el pedido te mostramos los datos y nos mandás el comprobante por WhatsApp.
+            Si querés pagar con otro medio, elegí "Otro medio de pago" y lo coordinamos por{" "}
+            <a href={whatsappLink("Hola Mandato! Quería consultar por los medios de pago.")} target="_blank" rel="noopener">WhatsApp</a>.
           </p>
         </div>
       </div>

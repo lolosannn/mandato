@@ -28,18 +28,16 @@ export function Footer() {
             {CATEGORIES.map((c) => (
               <Link key={c.id} href={`/tienda?categoria=${c.id}`}>{c.name}</Link>
             ))}
-            <Link href="/alquiler">Alquiler de trajes</Link>
           </div>
           <div className="footer-col">
             <h2>Ayuda</h2>
-            <Link href="/ayuda#envios">Envíos con Andreani</Link>
+            <Link href="/ayuda#envios">Envíos y retiro</Link>
             <Link href="/ayuda#cambios">Cambios y devoluciones</Link>
             <Link href="/ayuda#talles">Guía de talles</Link>
             <Link href="/ayuda#pagos">Medios de pago</Link>
           </div>
           <div className="footer-col">
             <h2>Mandato</h2>
-            <Link href="/turnos">Sacar turno</Link>
             <a href={whatsappLink()} target="_blank" rel="noopener">WhatsApp</a>
             <a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram</a>
             <a href={STORE.mapsUrl} target="_blank" rel="noopener">Cómo llegar</a>
@@ -48,11 +46,8 @@ export function Footer() {
         <div className="wrap footer-bottom">
           <span>© {new Date().getFullYear()} MANDATO®. Todos los derechos reservados.</span>
           <div className="chips">
-            <span className="chip">Mercado Pago</span>
-            <span className="chip">Visa</span>
-            <span className="chip">Mastercard</span>
             <span className="chip">Transferencia</span>
-            <span className="chip">Envíos Andreani</span>
+            <span className="chip">Retiro en el local</span>
           </div>
         </div>
       </footer>
