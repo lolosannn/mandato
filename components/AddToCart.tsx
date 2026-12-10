@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { discountPct, type Product } from "@/lib/products";
 import { useCart } from "./CartProvider";
-import { ProductImage } from "./ProductImage";
+import { ProductGallery } from "./ProductGallery";
 import { RentalVisit } from "./RentalVisit";
 import { ChatIcon } from "./Icons";
 import { whatsappLink } from "@/lib/config";
@@ -17,7 +17,6 @@ export function ProductBuy({ product, children }: { product: Product; children: 
   const [size, setSize] = useState(firstAvailable);
   const [qty, setQty] = useState(1);
   const [error, setError] = useState("");
-  const [photo, setPhoto] = useState(0);
 
   function onAdd() {
     if (!size) {
@@ -28,27 +27,16 @@ export function ProductBuy({ product, children }: { product: Product; children: 
     add({ slug: product.slug, size, color: color.name, quantity: qty });
   }
 
-  const thumbs = product.images.length > 1 ? product.images : [];
   const off = discountPct(product);
   const ask = (msg: string) =>
     whatsappLink(`Hola Mandato! ${msg}: ${product.name}${size ? ` (talle ${size})` : ""}`);
 
   return (
     <div className="pdp">
-      <div className="pdp-gallery" style={{ display: "flex", gap: 12 }}>
-        {thumbs.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 80, flexShrink: 0 }}>
-            {thumbs.map((src, i) => (
-              <button key={src} onClick={() => setPhoto(i)} aria-label={`Ver foto ${i + 1}`} style={{ padding: 0, border: `1px solid ${i === photo ? "var(--brass-text)" : "var(--line)"}`, background: "none", cursor: "pointer" }}>
-                <img src={src} alt="" style={{ aspectRatio: "3 / 4", objectFit: "cover", width: "100%" }} />
-              </button>
-            ))}
-          </div>
-        )}
-        <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
+      <div className="pdp-gallery">
+        <ProductGallery product={product} colorHex={color.hex}>
           {off > 0 ? <span className="tag red">-{off}%</span> : product.tag && <span className="tag">{product.tag}</span>}
-          <ProductImage product={product} index={photo} colorHex={color.hex} priority />
-        </div>
+        </ProductGallery>
       </div>
 
       <div className="pdp-info">

@@ -22,7 +22,7 @@ export function ProductImage({
   return (
     <div className={`ph ${className}`}>
       {src ? (
-        <img className="photo" src={src} alt={product.name} loading={priority ? "eager" : "lazy"} />
+        <img className="photo" src={src.startsWith("/") ? asset(src) : src} alt={product.name} loading={priority ? "eager" : "lazy"} />
       ) : (
         <>
           <img className="ph-logo" src={asset("/img/logo-colibri.png")} alt="" />
