@@ -308,9 +308,9 @@ export const PRODUCTS: Product[] = [
     price: 89000,
     colors: [
       { name: "Gris", hex: "#8A8A8C", image: "/productos/cardigan-gris.webp" },
-      { name: "Negro", hex: "#141414" },
-      { name: "Beige", hex: "#C8B08C" },
-      { name: "Verde inglés", hex: "#1F3D2B" },
+      { name: "Negro", hex: "#141414", image: "/productos/cardigan-negro.webp" },
+      { name: "Beige", hex: "#C8B08C", image: "/productos/cardigan-beige.webp" },
+      { name: "Verde inglés", hex: "#1F3D2B", image: "/productos/cardigan-verde-ingles.webp" },
     ],
     sizes: KNIT_SIZES,
     description: "Cárdigan con botones, del talle S al XXL.",
@@ -358,7 +358,7 @@ export const PRODUCTS: Product[] = [
     description: "Moños en gran variedad de colores y diseños, ideales para smoking.",
     details: ["Ajustables", "Los colores disponibles los ves en el local"],
     weightKg: 0.05,
-    images: [],
+    images: ["/productos/mono-negro.webp", "/productos/mono-azul-marino.webp", "/productos/mono-bordo.webp", "/productos/mono-lunares.webp"],
   },
 ];
 
