@@ -2,14 +2,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { STORE, whatsappLink } from "@/lib/config";
 import { money } from "@/lib/format";
-import { INSTALLMENTS, SHIPPING, TRANSFER_DISCOUNT_PCT } from "@/lib/shop";
+import { CARRIERS, INSTALLMENTS } from "@/lib/shop";
+import { getSite } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Ayuda",
   description: "Envíos y retiro, cambios y devoluciones, guía de talles y medios de pago.",
 };
 
-export default function Ayuda() {
+export default async function Ayuda() {
+  const { shipping: SHIPPING, transferPct: TRANSFER_DISCOUNT_PCT } = await getSite();
   return (
     <section className="section" style={{ paddingTop: 56 }}>
       <div className="wrap">
@@ -18,7 +20,7 @@ export default function Ayuda() {
         <div className="prose">
           <h2 id="envios">Envíos y retiro</h2>
           <p>
-            Enviamos a todo el país por {SHIPPING.carriers}. El envío cuesta {money(SHIPPING.cost)} y es <b>gratis en compras de más de {money(SHIPPING.freeFrom)}</b>.
+            Enviamos a todo el país por {CARRIERS}. El envío cuesta {money(SHIPPING.cost)} y es <b>gratis en compras de más de {money(SHIPPING.freeFrom)}</b>.
             Cuando despachamos tu pedido te pasamos el número de seguimiento por WhatsApp.
           </p>
           <p>Si preferís, retirás tu compra sin cargo en {STORE.addressFull} ({STORE.hours}). Te avisamos por WhatsApp cuando esté lista.</p>

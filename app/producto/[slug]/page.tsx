@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, PRODUCTS, discountPct, getProduct } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, discountPct, type Product } from "@/lib/products";
+import { getSite } from "@/lib/store";
+import { findProduct } from "@/lib/site";
 import { money } from "@/lib/format";
-import { INSTALLMENTS, SHIPPING } from "@/lib/shop";
+import { INSTALLMENTS } from "@/lib/shop";
 import { STORE, whatsappLink } from "@/lib/config";
 import { ProductBuy } from "@/components/AddToCart";
 import { ProductCard } from "@/components/ProductCard";
@@ -15,21 +17,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = findProduct((await getSite()).products, slug);
   if (!p) return {};
   return { title: p.name, description: p.description };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const { products, shipping: SHIPPING } = await getSite();
+  const product = findProduct(products, slug);
   if (!product) notFound();
 
   const cat = CATEGORIES.find((c) => c.id === product.category)!;
-  const pairs = (product.pairsWith ?? []).map((s) => PRODUCTS.find((p) => p.slug === s)).filter(Boolean) as typeof PRODUCTS;
+  const pairs = (product.pairsWith ?? []).map((s) => findProduct(products, s)).filter(Boolean) as Product[];
   const related = pairs.length
     ? pairs
-    : PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+    : products.filter((p) => !p.hidden && p.category === product.category && p.slug !== product.slug).slice(0, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",

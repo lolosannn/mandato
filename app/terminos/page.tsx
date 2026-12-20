@@ -3,14 +3,16 @@ import Link from "next/link";
 import { STORE, whatsappLink } from "@/lib/config";
 import { money } from "@/lib/format";
 import { LEGAL, RETURNS } from "@/lib/legal";
-import { INSTALLMENTS, SHIPPING } from "@/lib/shop";
+import { CARRIERS, INSTALLMENTS } from "@/lib/shop";
+import { getSite } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
   description: "Condiciones de compra en la tienda online de MANDATO.",
 };
 
-export default function Terminos() {
+export default async function Terminos() {
+  const { shipping: SHIPPING } = await getSite();
   return (
     <section className="section" style={{ paddingTop: 56 }}>
       <div className="wrap">
@@ -54,7 +56,7 @@ export default function Terminos() {
 
           <h2>5. Envíos y retiro</h2>
           <p>
-            Enviamos a todo el país por {SHIPPING.carriers}. El envío cuesta {money(SHIPPING.cost)} y es gratis en compras de más de{" "}
+            Enviamos a todo el país por {CARRIERS}. El envío cuesta {money(SHIPPING.cost)} y es gratis en compras de más de{" "}
             {money(SHIPPING.freeFrom)}. Los plazos de entrega dependen del correo y del destino. Te pasamos el número de seguimiento
             cuando despachamos el pedido. También podés retirar sin cargo en {LEGAL.address}.
           </p>

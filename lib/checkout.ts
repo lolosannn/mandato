@@ -1,7 +1,8 @@
 import { STORE } from "@/lib/config";
 import { newOrderId, type CartItem } from "@/lib/order";
 import { money } from "@/lib/format";
-import { quote, SHIPPING, type PaymentMethod, type ShippingMethod } from "@/lib/shop";
+import { CARRIERS, quote, type PaymentMethod, type ShippingMethod } from "@/lib/shop";
+import { findCoupon, type SiteData } from "@/lib/site";
 import { clean } from "@/lib/security";
 
 export type { PaymentMethod, ShippingMethod };
@@ -24,12 +25,12 @@ function bad(msg: string, status = 400): CheckoutResult {
 
 export const SHIPPING_TITLES: Record<ShippingMethod, string> = {
   retiro: `Retiro en el local (${STORE.address})`,
-  envio: `Envío a domicilio por ${SHIPPING.carriers}`,
+  envio: `Envío a domicilio por ${CARRIERS}`,
 };
 
 // Valida el pedido y arma lo que necesita cada medio de pago.
 // Con Mercado Pago, el servidor crea el cobro (ver lib/mercadopago.ts).
-export async function processCheckout(body: Body, origin?: string): Promise<CheckoutResult> {
+export async function processCheckout(body: Body, site: SiteData, origin?: string): Promise<CheckoutResult> {
   if (!body || typeof body !== "object") return bad("Pedido inválido.");
   if (body.website) return bad("Pedido inválido.");
   if (!body.acceptedTerms) return bad("Tenés que aceptar los Términos y condiciones.");
@@ -47,9 +48,11 @@ export async function processCheckout(body: Body, origin?: string): Promise<Chec
   if (!(s.method in SHIPPING_TITLES)) return bad("Elegí una forma de entrega.");
   const payment: PaymentMethod = body.payment === "mercadopago" ? "mercadopago" : "transferencia";
 
-  const q = quote(Array.isArray(body.items) ? body.items : [], { shipping: s.method, payment, coupon: clean(body.coupon, 30) });
+  const couponCode = clean(body.coupon, 30);
+  const coupon = findCoupon(site.coupons, couponCode);
+  if (couponCode && !coupon) return bad("El código de descuento no es válido.");
+  const q = quote(Array.isArray(body.items) ? body.items : [], { shipping: s.method, payment, coupon }, site);
   if (!q.lines.length) return bad("Tu carrito está vacío.");
-  if (clean(body.coupon, 30) && !q.coupon) return bad("El código de descuento no es válido.");
 
   const rc = body.customer ?? ({} as Body["customer"]);
   const c = { email: clean(rc.email, 120), name: clean(rc.name, 80), phone: clean(rc.phone, 30), dni: clean(rc.dni, 12) };

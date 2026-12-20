@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { processCheckout, type Body } from "@/lib/checkout";
 import { rateLimited, readJson } from "@/lib/security";
+import { getSite } from "@/lib/store";
 
 export async function POST(req: Request) {
   if (rateLimited(req, "checkout", 20)) {
@@ -8,6 +9,6 @@ export async function POST(req: Request) {
   }
   const body = await readJson<Body>(req);
   if (!body) return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
-  const { status, data } = await processCheckout(body, new URL(req.url).origin);
+  const { status, data } = await processCheckout(body, await getSite(), new URL(req.url).origin);
   return NextResponse.json(data, { status });
 }

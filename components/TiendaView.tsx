@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CATEGORIES, PRODUCTS, getCategory } from "@/lib/products";
+import { CATEGORIES, getCategory } from "@/lib/products";
+import { useSite } from "./SiteProvider";
 import { ProductCard } from "./ProductCard";
 
 export function TiendaView() {
+  const { products } = useSite();
   const categoria = useSearchParams().get("categoria");
   const cat = categoria ? getCategory(categoria) : undefined;
-  const list = cat ? PRODUCTS.filter((p) => p.category === cat.id) : PRODUCTS;
+  const list = cat ? products.filter((p) => p.category === cat.id) : products;
 
   return (
     <section className="section" style={{ paddingTop: 56 }}>

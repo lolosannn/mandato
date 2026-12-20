@@ -2,8 +2,7 @@
 // Precios y descripciones salen de ahí. Talles y colores son orientativos: lo que no
 // está confirmado se deriva al local. Sin promociones por ahora: para poner una, agregar
 // `listPrice` con el precio anterior y se muestra tachado con el % OFF.
-// Para agregar fotos, subirlas a /public/productos/ y poner la ruta en `images`
-// (ej: "/productos/ambo-s100-1.jpg").
+// Catálogo de arranque. Después se edita desde el panel de admin (/admin).
 
 export type CategoryId = "trajes" | "alquiler" | "camisas" | "pantalones" | "calzado" | "sweaters" | "accesorios";
 
@@ -19,9 +18,6 @@ export const CATEGORIES: { id: CategoryId; name: string; description: string; gr
   { id: "accesorios", name: "Corbatas y moños", description: "Gran variedad de colores y diseños.", group: "Accesorios" },
 ];
 
-export function countByCategory(id: CategoryId) {
-  return PRODUCTS.filter((p) => p.category === id).length;
-}
 
 export type Color = { name: string; hex: string; image?: string }; // image: foto de ese color (se muestra primero al elegirlo)
 
@@ -41,6 +37,7 @@ export type Product = {
   weightKg: number; // para cotizar el envío
   images: string[];
   featured?: boolean;
+  hidden?: boolean; // oculto desde el panel: no se muestra ni se vende
   pairsWith?: string[];
 };
 
@@ -361,10 +358,6 @@ export const PRODUCTS: Product[] = [
     images: ["/productos/mono-negro.webp", "/productos/mono-azul-marino.webp", "/productos/mono-bordo.webp", "/productos/mono-lunares.webp"],
   },
 ];
-
-export function getProduct(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug);
-}
 
 export function getCategory(id: string) {
   return CATEGORIES.find((c) => c.id === id);

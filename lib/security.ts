@@ -3,11 +3,11 @@
 const MAX_BODY = 20_000; // bytes: un pedido normal pesa ~1-2 KB
 
 // Lee el JSON rechazando cuerpos demasiado grandes.
-export async function readJson<T>(req: Request): Promise<T | null> {
+export async function readJson<T>(req: Request, max = MAX_BODY): Promise<T | null> {
   const len = Number(req.headers.get("content-length") || 0);
-  if (len > MAX_BODY) return null;
+  if (len > max) return null;
   const text = await req.text();
-  if (text.length > MAX_BODY) return null;
+  if (text.length > max) return null;
   try {
     return JSON.parse(text) as T;
   } catch {

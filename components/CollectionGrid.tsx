@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import { CATEGORIES, countByCategory } from "@/lib/products";
+import { CATEGORIES, type Product } from "@/lib/products";
 import { asset } from "@/lib/asset";
 import { Reveal } from "./Reveal";
 import { ArrowRight } from "./Icons";
@@ -28,7 +28,8 @@ const FOCUS: Record<string, string> = {
   accesorios: "80% 50%",
 };
 
-export function CollectionGrid() {
+export function CollectionGrid({ products }: { products: Product[] }) {
+  const countByCategory = (id: string) => products.filter((p) => !p.hidden && p.category === id).length;
   return (
     <Reveal className="bento">
       {CATEGORIES.map((c, i) => {

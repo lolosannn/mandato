@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PRODUCTS } from "@/lib/products";
+import { getSite } from "@/lib/store";
 import { STORE } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { RentalVisit } from "@/components/RentalVisit";
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description: `Alquiler de trajes para casamientos, graduaciones y eventos en ${STORE.address}. Probalo en el local.`,
 };
 
-export default function Alquiler() {
-  const rentals = PRODUCTS.filter((p) => p.rentalOnly);
+export default async function Alquiler() {
+  const rentals = (await getSite()).products.filter((p) => p.rentalOnly && !p.hidden);
   return (
     <>
       <section className="split">

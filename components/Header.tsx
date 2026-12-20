@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
+import { useSite } from "./SiteProvider";
 import { BagIcon, CloseIcon, MenuIcon } from "./Icons";
-import { STORE } from "@/lib/config";
 import { asset } from "@/lib/asset";
 
 const NAV = [
@@ -17,18 +17,19 @@ const NAV = [
 
 export function Header() {
   const { count, toast, dismissToast } = useCart();
+  const { announce } = useSite();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => setOpen(false), [pathname]);
 
+  if (pathname.startsWith("/admin")) return null; // el panel tiene su propia barra
+
   return (
     <>
       <div className="announce">
         <div className="wrap">
-          <span>Envío gratis desde $200.000</span>
-          <span>3 y 6 cuotas sin interés</span>
-          <span>{STORE.address}</span>
+          {announce.map((a) => <span key={a}>{a}</span>)}
         </div>
       </div>
       <header className="header">

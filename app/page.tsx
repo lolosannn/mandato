@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PRODUCTS } from "@/lib/products";
+import { getSite } from "@/lib/store";
+import { money } from "@/lib/format";
 import { STORE, whatsappLink } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { Reviews } from "@/components/Reviews";
@@ -9,22 +10,22 @@ import { VisitSection } from "@/components/VisitSection";
 import { CalendarIcon, ChatIcon, HangerIcon, PinIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
 import { asset } from "@/lib/asset";
 
-export default function Home() {
+export default async function Home() {
+  const site = await getSite();
+  const PRODUCTS = site.products.filter((p) => !p.hidden);
   const featured = PRODUCTS.filter((p) => p.featured).slice(0, 8);
+  const { hero } = site;
 
   return (
     <>
       {/* Hero */}
       <section className="split hero">
         <div className="split-body hero-copy">
-          <p className="eyebrow">Sastrería y moda masculina · Desde {STORE.since}</p>
+          {hero.eyebrow && <p className="eyebrow">{hero.eyebrow}</p>}
           <h1 className="display h1">
-            Tu mejor versión empieza por <em>cómo te presentás.</em>
+            {hero.title}{hero.titleEm && <> <em>{hero.titleEm}</em></>}
           </h1>
-          <p className="lead">
-            {STORE.years} años vistiendo a hombres que marcan la diferencia. Ambos, smokings, camisas y calzado, en venta y
-            alquiler, con el asesoramiento de quienes conocen el oficio.
-          </p>
+          {hero.lead && <p className="lead">{hero.lead}</p>}
           <div className="actions">
             <Link className="btn btn-gold" href="/coleccion">Ver la colección</Link>
             <Link className="btn btn-line" href="/alquiler">Alquiler de trajes</Link>
@@ -32,10 +33,10 @@ export default function Home() {
         </div>
         <div className="split-media hero-media">
           <img
-            src={asset("/img/hero-saco-celeste.webp")}
-            alt="Hombre con saco celeste y camisa a rayas caminando por una avenida arbolada"
+            src={asset(hero.image)}
+            alt={hero.imageAlt}
             fetchPriority="high"
-            style={{ objectPosition: "center 20%" }}
+            style={{ objectPosition: hero.imageFocus }}
           />
         </div>
       </section>
@@ -43,7 +44,7 @@ export default function Home() {
       {/* Beneficios */}
       <section className="band">
         <div className="wrap perks">
-          <div className="perk"><TruckIcon /><div><b>Envíos a todo el país</b><small>Gratis en compras de más de $200.000</small></div></div>
+          <div className="perk"><TruckIcon /><div><b>Envíos a todo el país</b><small>{site.shipping.freeFrom > 0 ? `Gratis en compras de más de ${money(site.shipping.freeFrom)}` : "Gratis a todo el país"}</small></div></div>
           <div className="perk"><ShieldIcon /><div><b>3 y 6 cuotas sin interés</b><small>Con todas las tarjetas</small></div></div>
           <div className="perk"><HangerIcon /><div><b>Venta y alquiler</b><small>El traje justo para cada ocasión</small></div></div>
           <div className="perk"><CalendarIcon size={28} /><div><b>Atención personalizada</b><small>Asesoramiento y prueba en el local</small></div></div>
@@ -60,7 +61,7 @@ export default function Home() {
             </div>
             <Link href="/tienda" className="caps">Ver todo →</Link>
           </div>
-          <CollectionGrid />
+          <CollectionGrid products={PRODUCTS} />
         </div>
       </section>
 

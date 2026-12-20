@@ -10,16 +10,16 @@ import { money } from "@/lib/format";
 import { STORE } from "@/lib/config";
 import { IS_STATIC } from "@/lib/asset";
 import {
-  findCoupon,
+  CARRIERS,
   INSTALLMENTS,
   missingForFreeShipping,
   quote,
-  SHIPPING,
-  TRANSFER_DISCOUNT_PCT,
+  type AppliedCoupon,
   type PaymentMethod,
   type ShippingMethod,
 } from "@/lib/shop";
-import { postCheckout } from "@/lib/api";
+import { checkCoupon, postCheckout } from "@/lib/api";
+import { useSite } from "@/components/SiteProvider";
 
 const PROVINCES = [
   "Buenos Aires", "CABA", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy",
@@ -31,29 +31,31 @@ const cuotas = INSTALLMENTS.join(" y ");
 
 export default function Checkout() {
   const { items, ready } = useCart();
+  const site = useSite();
+  const { shipping: SHIPPING, transferPct } = site;
   const router = useRouter();
 
   const [method, setMethod] = useState<ShippingMethod>("envio");
   const [payment, setPayment] = useState<PaymentMethod>(IS_STATIC ? "transferencia" : "mercadopago");
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon>(null);
   const [couponMsg, setCouponMsg] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
-  const q = useMemo(() => quote(items, { shipping: method, payment, coupon }), [items, method, payment, coupon]);
+  const q = useMemo(() => quote(items, { shipping: method, payment, coupon }, site), [items, method, payment, coupon, site]);
   const goods = q.total - q.shipping;
-  const missing = missingForFreeShipping(goods);
+  const missing = missingForFreeShipping(goods, SHIPPING.freeFrom);
 
-  function applyCoupon() {
-    const c = findCoupon(couponInput);
+  async function applyCoupon() {
     if (!couponInput.trim()) return;
-    if (c) {
-      setCoupon(c.code);
+    const c = await checkCoupon(couponInput.trim());
+    if (c && !("error" in c)) {
+      setCoupon(c);
       setCouponMsg(`${c.pct}% OFF aplicado (${c.label})`);
     } else {
-      setCoupon("");
-      setCouponMsg("Ese código no es válido.");
+      setCoupon(null);
+      setCouponMsg(c && "error" in c ? c.error : "Ese código no es válido.");
     }
   }
 
@@ -69,7 +71,7 @@ export default function Checkout() {
         customer: { email: get("email"), name: get("name"), phone: get("phone"), dni: get("dni") },
         shipping: { method, street: get("street"), city: get("city"), province: get("province"), zip: get("zip"), notes: get("notes") },
         payment,
-        coupon,
+        coupon: coupon?.code,
         acceptedTerms: f.get("terms") === "on",
         website: get("website"),
       });
@@ -124,7 +126,7 @@ export default function Checkout() {
               <input type="radio" name="ship" checked={method === "envio"} onChange={() => setMethod("envio")} />
               <span className="grow">
                 <span className="title">Envío a domicilio</span>
-                <span className="sub">A todo el país por {SHIPPING.carriers}. Gratis en compras de más de {money(SHIPPING.freeFrom)}.</span>
+                <span className="sub">A todo el país por {CARRIERS}. Gratis en compras de más de {money(SHIPPING.freeFrom)}.</span>
               </span>
               <span className="title">{missing === 0 ? "Gratis" : money(SHIPPING.cost)}</span>
             </label>
@@ -163,7 +165,7 @@ export default function Checkout() {
             <label className="option">
               <input type="radio" name="pay" checked={payment === "transferencia"} onChange={() => setPayment("transferencia")} />
               <span className="grow">
-                <span className="title">Transferencia bancaria{TRANSFER_DISCOUNT_PCT > 0 ? ` · ${TRANSFER_DISCOUNT_PCT}% OFF` : ""}</span>
+                <span className="title">Transferencia bancaria{transferPct > 0 ? ` · ${transferPct}% OFF` : ""}</span>
                 <span className="sub">Te mostramos los datos al confirmar y nos mandás el comprobante por WhatsApp.</span>
               </span>
             </label>
@@ -229,7 +231,7 @@ export default function Checkout() {
             {sending ? "Procesando…" : payment === "mercadopago" ? "Pagar con Mercado Pago" : "Confirmar pedido"}
           </button>
           <ul className="trust">
-            <li><TruckIcon size={18} />Envíos a todo el país por {SHIPPING.carriers}</li>
+            <li><TruckIcon size={18} />Envíos a todo el país por {CARRIERS}</li>
             <li><SwapIcon />Tenés 30 días para cambiar tu prenda</li>
             <li><ChatIcon size={18} />¿Dudas? Te ayudamos por WhatsApp</li>
           </ul>

@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartItem } from "@/lib/order";
-import { getProduct } from "@/lib/products";
+import { findProduct } from "@/lib/site";
+import { useSite } from "./SiteProvider";
 
 type Toast = { name: string } | null;
 
@@ -23,6 +24,7 @@ const Ctx = createContext<CartCtx | null>(null);
 const KEY = "mandato-cart-v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { products } = useSite();
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState<Toast>(null);
@@ -32,7 +34,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CartItem[];
-        setItems(parsed.filter((i) => getProduct(i.slug)));
+        setItems(parsed.filter((i) => findProduct(products, i.slug)));
       }
     } catch {}
     setReady(true);
@@ -61,8 +63,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, item];
     });
-    setToast({ name: getProduct(item.slug)?.name ?? "Producto" });
-  }, []);
+    setToast({ name: findProduct(products, item.slug)?.name ?? "Producto" });
+  }, [products]);
 
   const setQty = useCallback((index: number, qty: number) => {
     setItems((prev) => prev.map((it, i) => (i === index ? { ...it, quantity: Math.min(10, Math.max(1, qty)) } : it)));
@@ -76,9 +78,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<CartCtx>(() => {
     const count = items.reduce((s, i) => s + i.quantity, 0);
-    const subtotal = items.reduce((s, i) => s + (getProduct(i.slug)?.price ?? 0) * i.quantity, 0);
+    const subtotal = items.reduce((s, i) => s + (findProduct(products, i.slug)?.price ?? 0) * i.quantity, 0);
     return { items, ready, count, subtotal, add, setQty, remove, clear, toast, dismissToast: () => setToast(null) };
-  }, [items, ready, add, setQty, remove, clear, toast]);
+  }, [items, ready, add, setQty, remove, clear, toast, products]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

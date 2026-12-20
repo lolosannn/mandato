@@ -1,4 +1,4 @@
-import { getProduct, type Product } from "./products";
+import type { Product } from "./products";
 
 export type CartItem = {
   slug: string;
@@ -10,10 +10,10 @@ export type CartItem = {
 export type PricedLine = CartItem & { product: Product; unitPrice: number; lineTotal: number };
 
 // Valida el carrito contra el catálogo: los precios siempre salen del servidor.
-export function priceCart(items: CartItem[]): PricedLine[] {
+export function priceCart(items: CartItem[], products: Product[]): PricedLine[] {
   const lines: PricedLine[] = [];
   for (const item of items) {
-    const product = getProduct(item.slug);
+    const product = products.find((p) => p.slug === item.slug && !p.hidden);
     if (!product || product.rentalOnly) continue;
     if (!product.sizes.includes(item.size) || product.soldOut?.includes(item.size)) continue;
     if (!product.colors.some((c) => c.name === item.color)) continue;

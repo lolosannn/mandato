@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { ProductImage } from "@/components/ProductImage";
-import { getProduct } from "@/lib/products";
+import { useSite } from "@/components/SiteProvider";
+import { findProduct } from "@/lib/site";
 import { money } from "@/lib/format";
-import { INSTALLMENTS, missingForFreeShipping, SHIPPING } from "@/lib/shop";
+import { INSTALLMENTS, missingForFreeShipping } from "@/lib/shop";
 
 export default function Carrito() {
   const { items, ready, subtotal, setQty, remove } = useCart();
+  const { products, shipping } = useSite();
+  const missing = missingForFreeShipping(subtotal, shipping.freeFrom);
 
   return (
     <div className="light">
@@ -26,7 +29,8 @@ export default function Carrito() {
         <div className="wrap checkout">
           <div className="main" style={{ gap: 0 }}>
             {items.map((it, i) => {
-              const p = getProduct(it.slug)!;
+              const p = findProduct(products, it.slug);
+              if (!p) return null;
               const hex = p.colors.find((c) => c.name === it.color)?.hex;
               return (
                 <div className="cart-row" key={`${it.slug}-${it.size}-${it.color}`}>
@@ -59,9 +63,9 @@ export default function Carrito() {
               <dd>{money(subtotal)}</dd>
             </dl>
             <span style={{ fontSize: 14, color: "var(--muted-2)" }}>
-              {missingForFreeShipping(subtotal) === 0
+              {missing === 0
                 ? "¡Tenés envío gratis!"
-                : `Te faltan ${money(missingForFreeShipping(subtotal))} para el envío gratis (si no, ${money(SHIPPING.cost)}).`}
+                : `Te faltan ${money(missing)} para el envío gratis (si no, ${money(shipping.cost)}).`}
             </span>
             <Link className="btn btn-gold btn-block" href="/checkout" style={{ minHeight: 58 }}>Finalizar compra</Link>
             <span style={{ fontSize: 13, color: "var(--muted)" }}>

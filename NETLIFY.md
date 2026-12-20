@@ -20,6 +20,14 @@ El repo ya está listo (`netlify.toml`). Son 3 partes: subir la web, conectar Me
 
 5. **Deploy**. Queda en una dirección tipo `mandato-xxxx.netlify.app`. Ese link se le puede mandar a Eze para que la vea.
 
+## Panel de admin
+
+En `/admin` se editan productos (precios, fotos, colores, talles, sin stock, ocultar), ofertas, códigos de descuento, la franja de anuncios, la portada y el costo de envío. Los cambios se ven en la web apenas se guardan.
+
+Para activarlo: en Netlify, **Project configuration → Environment variables**, agregar `ADMIN_PASSWORD` (mínimo 8 caracteres, marcada como secreta) y volver a publicar (**Deploys → Trigger deploy**). Después se entra en `https://www.mandato.com.ar/admin`.
+
+Lo guardado queda en Netlify Blobs (viene gratis con el sitio), con una copia de seguridad cada vez que se guarda.
+
 ## 2. Conectar Mercado Pago (videollamada con Eze)
 
 1. Con Eze en su compu: Mercado Pago → **Tus integraciones → Web Mandato → Producción → Credenciales**. Copia el **Access Token**.

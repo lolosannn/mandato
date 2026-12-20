@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import { SiteProvider } from "@/components/SiteProvider";
+import { HideOnAdmin } from "@/components/HideOnAdmin";
+import { getSite } from "@/lib/store";
+import { toPublic } from "@/lib/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SITE_URL, STORE } from "@/lib/config";
@@ -40,7 +44,8 @@ const jsonLd = {
   image: `${SITE_URL}/img/local-noche.webp`,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = toPublic(await getSite());
   return (
     <html lang="es-AR">
       <head>
@@ -53,11 +58,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <CartProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </CartProvider>
+        <SiteProvider site={site}>
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+            <HideOnAdmin>
+              <Footer />
+            </HideOnAdmin>
+          </CartProvider>
+        </SiteProvider>
       </body>
     </html>
   );
