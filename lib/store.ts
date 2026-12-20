@@ -15,6 +15,7 @@ type Blobs = {
   get(key: string, opts: { type: "arrayBuffer" }): Promise<ArrayBuffer | null>;
   getWithMetadata(key: string, opts: { type: "arrayBuffer" }): Promise<{ data: ArrayBuffer; metadata: Record<string, unknown> } | null>;
   setJSON(key: string, value: unknown): Promise<unknown>;
+  list(opts: { prefix: string }): Promise<{ blobs: { key: string }[] }>;
   set(key: string, value: ArrayBuffer, opts?: { metadata?: Record<string, unknown> }): Promise<unknown>;
 };
 
@@ -51,7 +52,12 @@ async function readSite(): Promise<SiteData> {
   await connection(); // siempre lo último guardado, nunca una copia vieja
   const store = await netlifyStore("site");
   try {
-    if (store) return merge((await withTimeout(store.get("site", { type: "json" }))) as Partial<SiteData> | null);
+    if (store) {
+      // En Netlify, pedir una clave que no existe se queda colgado: primero se fija si está.
+      const { blobs } = await withTimeout(store.list({ prefix: "site" }));
+      if (!blobs.some((x) => x.key === "site")) return DEFAULT_SITE;
+      return merge((await withTimeout(store.get("site", { type: "json" }))) as Partial<SiteData> | null);
+    }
     const raw = await fs.readFile(path.join(LOCAL_DIR, "site.json"), "utf8");
     return merge(JSON.parse(raw));
   } catch (e) {
