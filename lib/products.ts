@@ -283,7 +283,7 @@ export const PRODUCTS: Product[] = [
     description: "Cárdigan con botones, disponible desde el talle S.",
     details: ["Tejido"],
     weightKg: 0.6,
-    images: ["/productos/cardigan-gris.webp", "/productos/sweaters-local.webp"],
+    images: ["/productos/cardigan-gris.webp"],
   },
   {
     slug: "remera-basic",

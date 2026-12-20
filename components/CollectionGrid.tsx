@@ -24,6 +24,7 @@ const FOCUS: Record<string, string> = {
   camisas: "45% 55%",
   pantalones: "50% 50%",
   calzado: "50% 55%",
+  sweaters: "50% 50%",
   accesorios: "80% 50%",
 };
 
