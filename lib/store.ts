@@ -23,11 +23,18 @@ async function netlifyStore(name: string): Promise<Blobs | null> {
   try {
     // Fuera de Netlify, getStore falla y se usa la carpeta local.
     const { getStore } = await import("@netlify/blobs");
-    return getStore({ name, consistency: "strong" }) as unknown as Blobs;
+    return getStore({ name }) as unknown as Blobs;
   } catch {
     return null;
   }
 }
+
+// Si Netlify tarda o falla, no se cae la web: se corta a los pocos segundos.
+function withTimeout<T>(p: Promise<T>, ms = 4000): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Netlify Blobs no respondió a tiempo")), ms))]);
+}
+
+export let lastStoreError = "";
 
 function merge(saved: Partial<SiteData> | null): SiteData {
   if (!saved || typeof saved !== "object") return DEFAULT_SITE;
@@ -44,10 +51,12 @@ async function readSite(): Promise<SiteData> {
   await connection(); // siempre lo último guardado, nunca una copia vieja
   const store = await netlifyStore("site");
   try {
-    if (store) return merge((await store.get("site", { type: "json" })) as Partial<SiteData> | null);
+    if (store) return merge((await withTimeout(store.get("site", { type: "json" }))) as Partial<SiteData> | null);
     const raw = await fs.readFile(path.join(LOCAL_DIR, "site.json"), "utf8");
     return merge(JSON.parse(raw));
-  } catch {
+  } catch (e) {
+    lastStoreError = e instanceof Error ? e.message : String(e);
+    if (store) console.error("[store] no se pudo leer:", lastStoreError);
     return DEFAULT_SITE;
   }
 }
@@ -59,9 +68,9 @@ export async function saveSite(data: SiteData) {
   const value = { ...data, updatedAt: new Date().toISOString() };
   const store = await netlifyStore("site");
   if (store) {
-    await store.setJSON("site", value);
+    await withTimeout(store.setJSON("site", value), 10000);
     // Copia de seguridad por si algo sale mal.
-    await store.setJSON(`backup/${value.updatedAt}`, value);
+    await withTimeout(store.setJSON(`backup/${value.updatedAt}`, value), 10000);
     return value;
   }
   await fs.mkdir(LOCAL_DIR, { recursive: true });
@@ -74,7 +83,7 @@ export async function saveSite(data: SiteData) {
 export async function saveMedia(key: string, data: ArrayBuffer, type: string) {
   const store = await netlifyStore("media");
   if (store) {
-    await store.set(key, data, { metadata: { type } });
+    await withTimeout(store.set(key, data, { metadata: { type } }), 15000);
     return;
   }
   await fs.mkdir(path.join(LOCAL_DIR, "media"), { recursive: true });
@@ -85,7 +94,7 @@ export async function saveMedia(key: string, data: ArrayBuffer, type: string) {
 export async function readMedia(key: string): Promise<{ data: ArrayBuffer; type: string } | null> {
   const store = await netlifyStore("media");
   if (store) {
-    const r = await store.getWithMetadata(key, { type: "arrayBuffer" });
+    const r = await withTimeout(store.getWithMetadata(key, { type: "arrayBuffer" }));
     return r ? { data: r.data, type: String(r.metadata.type ?? "image/webp") } : null;
   }
   try {
