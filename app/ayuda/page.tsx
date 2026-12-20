@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { STORE, whatsappLink } from "@/lib/config";
 import { money } from "@/lib/format";
@@ -28,7 +29,8 @@ export default function Ayuda() {
             <a href={whatsappLink("Hola Mandato! Quiero hacer un cambio.")} target="_blank" rel="noopener">WhatsApp</a> y lo coordinamos.
           </p>
           <p>
-            Por la Ley de Defensa del Consumidor, en compras online tenés 10 días corridos para arrepentirte de la compra (botón de arrepentimiento).
+            Por la Ley de Defensa del Consumidor, en compras online tenés 10 días corridos desde que recibís el producto para arrepentirte
+            de la compra, sin costo: usá el <Link href="/arrepentimiento">Botón de arrepentimiento</Link> y te devolvemos el total.
           </p>
 
           <h2 id="talles">Guía de talles</h2>

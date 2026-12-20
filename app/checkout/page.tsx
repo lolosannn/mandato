@@ -70,6 +70,8 @@ export default function Checkout() {
         shipping: { method, street: get("street"), city: get("city"), province: get("province"), zip: get("zip"), notes: get("notes") },
         payment,
         coupon,
+        acceptedTerms: f.get("terms") === "on",
+        website: get("website"),
       });
       if (status !== 200) throw new Error(String(data.error || "No pudimos procesar tu pedido."));
       if (data.kind === "mercadopago" && typeof data.redirect === "string") {
@@ -166,6 +168,15 @@ export default function Checkout() {
               </span>
             </label>
           </fieldset>
+
+          <label className="terms">
+            <input type="checkbox" name="terms" required />
+            <span>
+              Leí y acepto los <Link href="/terminos" target="_blank">Términos y condiciones</Link> y la{" "}
+              <Link href="/privacidad" target="_blank">Política de privacidad</Link>.
+            </span>
+          </label>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
         </form>
 
         <aside className="summary">

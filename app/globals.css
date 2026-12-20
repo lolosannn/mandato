@@ -3603,3 +3603,48 @@ select.input {
 .coupon .btn-dark {
   border-color: var(--line-2);
 }
+/* Campo trampa para bots: invisible para personas */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.error.full {
+  grid-column: 1 / -1;
+}
+/* Datos legales del pie */
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.footer-legal a {
+  color: var(--muted-2);
+}
+.footer-strong {
+  color: var(--brass-text) !important;
+}
+/* Aceptar términos (checkout) */
+.terms {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.terms input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}

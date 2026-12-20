@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { processCheckout, type Body } from "@/lib/checkout";
+import { rateLimited, readJson } from "@/lib/security";
 
 export async function POST(req: Request) {
-  let body: Body;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+  if (rateLimited(req, "checkout", 20)) {
+    return NextResponse.json({ error: "Demasiados intentos. Esperá unos minutos y probá de nuevo." }, { status: 429 });
   }
+  const body = await readJson<Body>(req);
+  if (!body) return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   const { status, data } = await processCheckout(body, new URL(req.url).origin);
   return NextResponse.json(data, { status });
 }

@@ -34,6 +34,16 @@ npm run dev                  # http://localhost:3000
 | Costo de envío, envío gratis, cuotas, descuentos y códigos | `lib/shop.ts` |
 | Mercado Pago | variable `MP_ACCESS_TOKEN` (secreta, solo en Vercel) |
 | Mail de cada venta | variables `RESEND_API_KEY`, `ORDER_EMAIL`, `RESEND_FROM` |
+| Datos legales (titular, CUIT, Data Fiscal) | `lib/legal.ts` y variables `NEXT_PUBLIC_CUIT`, `NEXT_PUBLIC_DATA_FISCAL_URL` |
+| Términos, privacidad y botón de arrepentimiento | `app/terminos`, `app/privacidad`, `app/arrepentimiento` |
+
+## Seguridad
+
+- Cabeceras de seguridad (CSP, HSTS, anti-iframe, etc.) en `next.config.ts`.
+- Las APIs limitan intentos por IP, el tamaño de los pedidos y descartan bots (campo trampa).
+- Los precios siempre se recalculan en el servidor; el navegador no puede cambiarlos.
+- El aviso de pago de Mercado Pago verifica la firma (`MP_WEBHOOK_SECRET`) y vuelve a consultar el pago antes de darlo por bueno.
+- Los datos de tarjeta nunca pasan por la web: se cargan en Mercado Pago.
 | Reseñas reales | `lib/reviews.ts` |
 | Colores y estilos | `app/globals.css` |
 

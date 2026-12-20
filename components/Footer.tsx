@@ -3,6 +3,7 @@ import { STORE, whatsappLink } from "@/lib/config";
 import { ChatIcon } from "./Icons";
 import { asset } from "@/lib/asset";
 import { CATEGORIES } from "@/lib/products";
+import { LEGAL } from "@/lib/legal";
 
 export function Footer() {
   return (
@@ -35,6 +36,9 @@ export function Footer() {
             <Link href="/ayuda#cambios">Cambios y devoluciones</Link>
             <Link href="/ayuda#talles">Guía de talles</Link>
             <Link href="/ayuda#pagos">Medios de pago</Link>
+            <Link href="/terminos">Términos y condiciones</Link>
+            <Link href="/privacidad">Política de privacidad</Link>
+            <Link href="/arrepentimiento" className="footer-strong">Botón de arrepentimiento</Link>
           </div>
           <div className="footer-col">
             <h2>Mandato</h2>
@@ -42,6 +46,19 @@ export function Footer() {
             <a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram</a>
             <a href={STORE.mapsUrl} target="_blank" rel="noopener">Cómo llegar</a>
           </div>
+        </div>
+        <div className="wrap footer-legal">
+          <span>
+            {LEGAL.holder} · {LEGAL.taxStatus}{LEGAL.cuit ? ` · CUIT ${LEGAL.cuit}` : ""} · {LEGAL.address}
+          </span>
+          <a href={LEGAL.consumerUrl} target="_blank" rel="noopener">
+            Defensa de las y los consumidores. Para reclamos ingresá acá
+          </a>
+          {LEGAL.dataFiscalUrl && (
+            <a href={LEGAL.dataFiscalUrl} target="_blank" rel="noopener" aria-label="Data Fiscal">
+              {LEGAL.dataFiscalImg ? <img src={LEGAL.dataFiscalImg} alt="Data Fiscal" width={48} height={66} /> : "Data Fiscal"}
+            </a>
+          )}
         </div>
         <div className="wrap footer-bottom">
           <span>© {new Date().getFullYear()} MANDATO®. Todos los derechos reservados.</span>
