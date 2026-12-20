@@ -83,8 +83,11 @@ export const PRODUCTS: Product[] = [
     name: "Smoking Premium",
     category: "trajes",
     price: 589000,
-    colors: [{ name: "Azul", hex: "#1F2A44" }],
-    sizes: SUIT_SIZES,
+    colors: [
+      { name: "Negro", hex: "#141414" },
+      { name: "Azul marino", hex: "#1F2A44" },
+    ],
+    sizes: ["48", "50", "52", "54", "56", "58"],
     description: "Smoking de alpaca para casamientos, fiestas de gala y eventos de noche.",
     details: ["Alpaca", "Saco y pantalón", "Tintorería recomendada"],
     weightKg: 2,
