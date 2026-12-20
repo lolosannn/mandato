@@ -299,7 +299,11 @@ export const PRODUCTS: Product[] = [
     name: "Remera Basic",
     category: "sweaters",
     price: 39000,
-    colors: [{ name: "Blanca", hex: "#F5F5F2" }],
+    colors: [
+      { name: "Blanca", hex: "#F5F5F2", image: "/productos/remera-blanca.webp" },
+      { name: "Negra", hex: "#141414" },
+      { name: "Gris", hex: "#8A8A8C" },
+    ],
     sizes: KNIT_SIZES,
     description: "Remera de algodón, un básico para todos los días.",
     details: ["Algodón"],
