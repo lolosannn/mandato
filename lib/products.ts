@@ -74,7 +74,7 @@ export const PRODUCTS: Product[] = [
     description: "Ambo en tela Super 100: liviana, suave y con una caída impecable.",
     details: ["Tela Super 100", "Saco y pantalón", "Tintorería recomendada"],
     weightKg: 1.8,
-    images: [],
+    images: ["/productos/ambo-negro.webp", "/productos/ambo-negro-corbata.webp", "/productos/ambo-negro-detalle.webp"],
     featured: true,
     pairsWith: LOOK_AMBO,
   },
@@ -88,7 +88,7 @@ export const PRODUCTS: Product[] = [
     description: "Smoking de alpaca para casamientos, fiestas de gala y eventos de noche.",
     details: ["Alpaca", "Saco y pantalón", "Tintorería recomendada"],
     weightKg: 2,
-    images: [],
+    images: ["/productos/smoking-azul.webp", "/productos/smoking-azul-fiesta.webp"],
     featured: true,
     pairsWith: ["camisa-poplin", "monos", "zapatos-mandato"],
   },
@@ -102,7 +102,7 @@ export const PRODUCTS: Product[] = [
     description: "Ambo celeste en tela melange, ideal para eventos de día. Se puede sumar chaleco: consultalo en el local.",
     details: ["Tela melange", "Saco y pantalón", "Chaleco opcional: consultalo en el local", "Tintorería recomendada"],
     weightKg: 1.8,
-    images: [],
+    images: ["/productos/ambo-celeste.webp", "/productos/ambo-celeste-detalle.webp"],
     featured: true,
     pairsWith: LOOK_AMBO,
   },
@@ -116,7 +116,7 @@ export const PRODUCTS: Product[] = [
     description: "Ambo beige en tela melange, ideal para eventos de día. Se puede sumar chaleco: consultalo en el local.",
     details: ["Tela melange", "Saco y pantalón", "Chaleco opcional: consultalo en el local", "Tintorería recomendada"],
     weightKg: 1.8,
-    images: [],
+    images: ["/productos/ambo-beige.webp"],
     featured: true,
     pairsWith: ["camisa-poplin", "monos", "zapatillas-mandato"],
   },
@@ -130,7 +130,7 @@ export const PRODUCTS: Product[] = [
     description: "Ambo gris topo, disponible desde el talle 44.",
     details: ["Saco y pantalón", "Tintorería recomendada"],
     weightKg: 1.8,
-    images: [],
+    images: ["/productos/ambo-gris-topo.webp"],
     pairsWith: LOOK_AMBO,
   },
   {
@@ -143,7 +143,7 @@ export const PRODUCTS: Product[] = [
     description: "Ambo hecho en tela de tropical, fresca y resistente para el uso diario.",
     details: ["Tela tropical", "Saco y pantalón", "Tintorería recomendada"],
     weightKg: 1.7,
-    images: [],
+    images: ["/productos/ambo-negro-tropical.webp", "/productos/ambo-negro-detalle.webp"],
     pairsWith: LOOK_AMBO,
   },
 
@@ -159,7 +159,7 @@ export const PRODUCTS: Product[] = [
     description: "Alquiler de smoking para tu evento. Vení al local, te lo probás y te contamos todas las condiciones.",
     details: ["Saco y pantalón", "Prueba en el local"],
     weightKg: 2,
-    images: [],
+    images: ["/productos/smoking-azul-fiesta.webp", "/productos/smoking-azul.webp"],
   },
   {
     slug: "alquiler-ambo-mecanico",
@@ -172,7 +172,7 @@ export const PRODUCTS: Product[] = [
     description: "Alquiler de ambo: saco y pantalón. Vení al local, te lo probás y te contamos todas las condiciones.",
     details: ["Saco y pantalón", "Prueba en el local"],
     weightKg: 1.8,
-    images: [],
+    images: ["/productos/ambo-negro-noche.webp", "/productos/ambo-negro.webp"],
   },
 
   // Camisas
@@ -186,7 +186,7 @@ export const PRODUCTS: Product[] = [
     description: "Camisa de poplin de corte regular con cuello italiano.",
     details: ["Poplin", "Corte regular", "Cuello italiano"],
     weightKg: 0.3,
-    images: [],
+    images: ["/productos/camisa-celeste.webp", "/productos/camisa-celeste-puesta.webp"],
     featured: true,
     pairsWith: ["corbatas", "pantalon-chino"],
   },
@@ -200,7 +200,7 @@ export const PRODUCTS: Product[] = [
     description: "Camisa de poplin elastizada, cómoda para usar todo el día.",
     details: ["Poplin elastizado"],
     weightKg: 0.3,
-    images: [],
+    images: ["/productos/camisa-celeste-puesta.webp", "/productos/camisa-celeste.webp"],
     pairsWith: ["corbatas", "pantalon-chino"],
   },
 
@@ -215,7 +215,7 @@ export const PRODUCTS: Product[] = [
     description: "Pantalón chino de corte regular, para la oficina o el fin de semana.",
     details: ["Corte regular"],
     weightKg: 0.55,
-    images: [],
+    images: ["/productos/pantalon-chino.webp"],
     pairsWith: ["camisa-poplin", "zapatillas-mandato"],
   },
 
@@ -230,7 +230,7 @@ export const PRODUCTS: Product[] = [
     description: "Zapatos de cuero para combinar con ambo o smoking.",
     details: ["Cuero"],
     weightKg: 1.3,
-    images: [],
+    images: ["/productos/zapatos-negros.webp"],
     featured: true,
   },
   {
@@ -243,7 +243,7 @@ export const PRODUCTS: Product[] = [
     description: "Zapatillas hechas 100% en cuero. Se ven increíbles con ambo.",
     details: ["100% cuero"],
     weightKg: 1.2,
-    images: [],
+    images: ["/productos/zapatillas-blancas.webp"],
     featured: true,
   },
   {
@@ -256,7 +256,7 @@ export const PRODUCTS: Product[] = [
     description: "Calzado hecho en cuero, con suela blanca.",
     details: ["Cuero"],
     weightKg: 1.2,
-    images: [],
+    images: ["/productos/calzado-vito.webp"],
   },
 
   // Sweaters y remeras
@@ -270,7 +270,7 @@ export const PRODUCTS: Product[] = [
     description: "Sweater de hilo, disponible en distintos colores.",
     details: ["Hilo", "Los colores disponibles los ves en el local"],
     weightKg: 0.5,
-    images: [],
+    images: ["/productos/sweaters.webp", "/productos/sweaters-local.webp"],
     featured: true,
   },
   {
@@ -283,7 +283,7 @@ export const PRODUCTS: Product[] = [
     description: "Cárdigan con botones, disponible desde el talle S.",
     details: ["Tejido"],
     weightKg: 0.6,
-    images: [],
+    images: ["/productos/cardigan-gris.webp", "/productos/sweaters-local.webp"],
   },
   {
     slug: "remera-basic",
@@ -295,7 +295,7 @@ export const PRODUCTS: Product[] = [
     description: "Remera de algodón, un básico para todos los días.",
     details: ["Algodón"],
     weightKg: 0.25,
-    images: [],
+    images: ["/productos/remera-blanca.webp"],
   },
 
   // Corbatas y moños
@@ -309,7 +309,7 @@ export const PRODUCTS: Product[] = [
     description: "Corbatas en gran variedad de colores y diseños. Los ves todos en el local.",
     details: ["Los colores disponibles los ves en el local"],
     weightKg: 0.1,
-    images: [],
+    images: ["/productos/corbatas.webp"],
   },
   {
     slug: "monos",
