@@ -23,7 +23,7 @@ export function countByCategory(id: CategoryId) {
   return PRODUCTS.filter((p) => p.category === id).length;
 }
 
-export type Color = { name: string; hex: string };
+export type Color = { name: string; hex: string; image?: string }; // image: foto de ese color (se muestra primero al elegirlo)
 
 export type Product = {
   slug: string;
@@ -265,10 +265,19 @@ export const PRODUCTS: Product[] = [
     name: "Sweater Basic",
     category: "sweaters",
     price: 39999,
-    colors: [VARIOS],
+    colors: [
+      { name: "Negro", hex: "#141414" },
+      { name: "Azul marino", hex: "#1F2A44" },
+      { name: "Beige", hex: "#C8B08C" },
+      { name: "Gris medio", hex: "#7A7A7C" },
+      { name: "Bordeaux", hex: "#5E1A22" },
+      { name: "Gris medio melange", hex: "#8A8A8C" },
+      { name: "Gris topo melange", hex: "#7D7266" },
+      { name: "Azul melange", hex: "#4A5A78" },
+    ],
     sizes: KNIT_SIZES,
     description: "Sweater de hilo, disponible en distintos colores.",
-    details: ["Hilo", "Los colores disponibles los ves en el local"],
+    details: ["Hilo"],
     weightKg: 0.5,
     images: ["/productos/sweaters.webp", "/productos/sweaters-local.webp"],
     featured: true,

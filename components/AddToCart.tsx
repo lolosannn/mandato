@@ -34,7 +34,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
   return (
     <div className="pdp">
       <div className="pdp-gallery">
-        <ProductGallery product={product} colorHex={color.hex}>
+        <ProductGallery key={color.image ?? "base"} product={product} colorHex={color.hex} colorImage={color.image}>
           {off > 0 ? <span className="tag red">-{off}%</span> : product.tag && <span className="tag">{product.tag}</span>}
         </ProductGallery>
       </div>

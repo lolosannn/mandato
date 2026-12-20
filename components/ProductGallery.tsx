@@ -7,8 +7,9 @@ import { ProductImage } from "./ProductImage";
 
 // Galería de la ficha: en celular se desliza con el dedo (con puntos abajo);
 // en compu, miniaturas a la izquierda. Sin fotos, muestra el placeholder de marca.
-export function ProductGallery({ product, colorHex, children }: { product: Product; colorHex?: string; children?: React.ReactNode }) {
-  const imgs = product.images;
+export function ProductGallery({ product, colorHex, colorImage, children }: { product: Product; colorHex?: string; colorImage?: string; children?: React.ReactNode }) {
+  // Si el color elegido tiene foto propia, va primera.
+  const imgs = colorImage ? [colorImage, ...product.images.filter((s) => s !== colorImage)] : product.images;
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
 
@@ -16,7 +17,7 @@ export function ProductGallery({ product, colorHex, children }: { product: Produ
     return (
       <div className="gallery-main">
         {children}
-        <ProductImage product={product} colorHex={colorHex} priority />
+        <ProductImage product={{ ...product, images: imgs }} colorHex={colorHex} priority />
       </div>
     );
   }
