@@ -21,3 +21,8 @@
   to = "https://www.mandato.com.ar/:splat"
   status = 301
   force = true
+
+# Complemento oficial de Next.js: arma el servidor (páginas y /api).
+# Se declara explícito para que no dependa de la detección automática.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
