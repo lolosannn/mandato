@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getPayment, notifySale } from "@/lib/mercadopago";
+import { getOrder, saveOrder } from "@/lib/orders";
 import { rateLimited, readJson } from "@/lib/security";
 
 // Mercado Pago avisa acá cada vez que cambia un pago.
@@ -32,6 +33,27 @@ export async function POST(req: Request) {
   if (!validSignature(req, id)) return NextResponse.json({ ok: false }, { status: 401 });
 
   const payment = await getPayment(id);
-  if (payment?.status === "approved") await notifySale(payment);
+  if (!payment) return NextResponse.json({ ok: true });
+
+  // Actualiza el pedido guardado con el estado del pago.
+  const ref = payment.external_reference ?? "";
+  const order = /^MDT-\d{6}-[A-Z0-9]{4}$/.test(ref) ? await getOrder(ref) : null;
+  if (order) {
+    const paid = payment.status === "approved";
+    const amountOk = !paid || Math.abs((payment.transaction_amount ?? 0) - order.total) < 1;
+    const next = {
+      ...order,
+      mp: { paymentId: String(payment.id), status: payment.status, amount: payment.transaction_amount, installments: payment.installments },
+      ...(!amountOk ? { note: `${order.note ? order.note + " · " : ""}Ojo: Mercado Pago cobró ${payment.transaction_amount} y el pedido era de ${order.total}.` } : {}),
+    };
+    if (paid && order.status === "pendiente") {
+      next.status = "pagado";
+      next.history = [...order.history, { at: new Date().toISOString(), status: "pagado" }];
+    }
+    await saveOrder(next);
+  }
+
+  // Mail de aviso una sola vez (Mercado Pago puede avisar varias veces el mismo pago).
+  if (payment.status === "approved" && (!order || order.status === "pendiente")) await notifySale(payment);
   return NextResponse.json({ ok: true });
 }

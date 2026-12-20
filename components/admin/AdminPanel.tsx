@@ -5,10 +5,14 @@ import { CATEGORIES, type Color, type Product } from "@/lib/products";
 import type { Coupon, SiteData } from "@/lib/site";
 import { money } from "@/lib/format";
 import { asset } from "@/lib/asset";
+import { OrdersTab } from "./OrdersTab";
+import { StatsTab } from "./StatsTab";
 
-type Tab = "productos" | "promos" | "portada" | "envios";
+type Tab = "pedidos" | "stats" | "productos" | "promos" | "portada" | "envios";
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: "pedidos", label: "Pedidos" },
+  { id: "stats", label: "Estadísticas" },
   { id: "productos", label: "Productos" },
   { id: "promos", label: "Promociones" },
   { id: "portada", label: "Portada" },
@@ -77,7 +81,7 @@ function ImageInput({ onUploaded, label = "Subir foto", multiple = false }: { on
 export function AdminPanel() {
   const [site, setSite] = useState<SiteData | null>(null);
   const [saved, setSaved] = useState("");
-  const [tab, setTab] = useState<Tab>("productos");
+  const [tab, setTab] = useState<Tab>("pedidos");
   const [editing, setEditing] = useState<number | null>(null); // índice del producto abierto
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -163,6 +167,8 @@ export function AdminPanel() {
       </header>
 
       <div className="adm-wrap adm-body">
+        {tab === "pedidos" && <OrdersTab />}
+        {tab === "stats" && <StatsTab />}
         {tab === "productos" &&
           (editing === null ? (
             <ProductList

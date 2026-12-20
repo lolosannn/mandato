@@ -40,7 +40,8 @@ export default function Privacidad() {
           <h2>Cookies y almacenamiento</h2>
           <p>
             El sitio guarda tu carrito en tu propio navegador para que no lo pierdas. No usamos cookies de publicidad ni de
-            seguimiento.
+            seguimiento. Para saber qué productos interesan más, contamos cuántas veces se abre cada página, sin guardar
+            quién la abrió ni ningún dato tuyo.
           </p>
 
           <h2>Tus derechos</h2>

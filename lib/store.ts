@@ -111,3 +111,42 @@ export async function readMedia(key: string): Promise<{ data: ArrayBuffer; type:
     return null;
   }
 }
+
+// ---------- Datos sueltos (pedidos, visitas) ----------
+// En Netlify, pedir una clave que no existe se cuelga: por eso blobGet lista antes.
+
+const localFile = (name: string, key: string) => path.join(LOCAL_DIR, name, `${encodeURIComponent(key)}.json`);
+
+export async function blobList(name: string, prefix = ""): Promise<string[]> {
+  const store = await netlifyStore(name);
+  if (store) return (await withTimeout(store.list({ prefix }), 8000)).blobs.map((b) => b.key);
+  try {
+    const files = await fs.readdir(path.join(LOCAL_DIR, name));
+    return files.map((f) => decodeURIComponent(f.replace(/\.json$/, ""))).filter((k) => k.startsWith(prefix));
+  } catch {
+    return [];
+  }
+}
+
+export async function blobGet<T>(name: string, key: string, known = false): Promise<T | null> {
+  const store = await netlifyStore(name);
+  if (store) {
+    if (!known && !(await blobList(name, key)).includes(key)) return null;
+    return (await withTimeout(store.get(key, { type: "json" }))) as T | null;
+  }
+  try {
+    return JSON.parse(await fs.readFile(localFile(name, key), "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function blobSet(name: string, key: string, value: unknown) {
+  const store = await netlifyStore(name);
+  if (store) {
+    await withTimeout(store.setJSON(key, value), 10000);
+    return;
+  }
+  await fs.mkdir(path.join(LOCAL_DIR, name), { recursive: true });
+  await fs.writeFile(localFile(name, key), JSON.stringify(value));
+}

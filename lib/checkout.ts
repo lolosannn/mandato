@@ -3,6 +3,7 @@ import { newOrderId, type CartItem } from "@/lib/order";
 import { money } from "@/lib/format";
 import { CARRIERS, quote, type PaymentMethod, type ShippingMethod } from "@/lib/shop";
 import { findCoupon, type SiteData } from "@/lib/site";
+import type { OrderRecord } from "@/lib/order-types";
 import { clean } from "@/lib/security";
 
 export type { PaymentMethod, ShippingMethod };
@@ -30,7 +31,13 @@ export const SHIPPING_TITLES: Record<ShippingMethod, string> = {
 
 // Valida el pedido y arma lo que necesita cada medio de pago.
 // Con Mercado Pago, el servidor crea el cobro (ver lib/mercadopago.ts).
-export async function processCheckout(body: Body, site: SiteData, origin?: string): Promise<CheckoutResult> {
+// onOrder: lo usa el servidor para guardar el pedido (en la versión estática no hay dónde).
+export async function processCheckout(
+  body: Body,
+  site: SiteData,
+  origin?: string,
+  onOrder?: (o: OrderRecord) => Promise<void>,
+): Promise<CheckoutResult> {
   if (!body || typeof body !== "object") return bad("Pedido inválido.");
   if (body.website) return bad("Pedido inválido.");
   if (!body.acceptedTerms) return bad("Tenés que aceptar los Términos y condiciones.");
@@ -75,6 +82,33 @@ export async function processCheckout(body: Body, site: SiteData, origin?: strin
     coupon: q.coupon?.code ?? "",
     customer: { name: c.name, email: c.email, phone: c.phone, dni: c.dni.replace(/\./g, "") },
   };
+
+  if (onOrder) {
+    const now = new Date().toISOString();
+    await onOrder({
+      id: order.orderId,
+      createdAt: now,
+      status: "pendiente",
+      payment,
+      items: q.lines.map((l) => ({
+        slug: l.slug,
+        name: l.product.name,
+        size: l.size,
+        color: l.color,
+        quantity: l.quantity,
+        unit: l.finalUnit,
+        total: l.finalTotal,
+      })),
+      subtotal: q.subtotal,
+      discount: q.couponOff + q.transferOff,
+      coupon: order.coupon,
+      shippingCost: q.shipping,
+      total: q.total,
+      delivery: { method: s.method, street: s.street, city: s.city, province: s.province, zip: s.zip, notes: s.notes },
+      customer: order.customer,
+      history: [{ at: now, status: "pendiente" }],
+    });
+  }
 
   if (payment === "mercadopago") {
     const { createPreference } = await import("@/lib/mercadopago");
