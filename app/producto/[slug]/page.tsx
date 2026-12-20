@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, PRODUCTS, discountPct, getProduct } from "@/lib/products";
 import { money } from "@/lib/format";
+import { INSTALLMENTS, SHIPPING } from "@/lib/shop";
 import { STORE, whatsappLink } from "@/lib/config";
 import { ProductBuy } from "@/components/AddToCart";
 import { ProductCard } from "@/components/ProductCard";
@@ -63,8 +64,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </span>
             ) : (
               <span>
-                Pagás por transferencia. ¿Otro medio de pago?{" "}
-                <a href={whatsappLink(`Hola Mandato! Quiero comprar ${product.name} con otro medio de pago.`)} target="_blank" rel="noopener">Consultanos por WhatsApp</a>
+                {INSTALLMENTS.length > 0 && <>Hasta {Math.max(...INSTALLMENTS)} cuotas sin interés de {money(product.price / Math.max(...INSTALLMENTS))} · </>}
+                Envío gratis en compras de más de {money(SHIPPING.freeFrom)}
               </span>
             )}
           </div>

@@ -46,8 +46,9 @@ export function Footer() {
         <div className="wrap footer-bottom">
           <span>© {new Date().getFullYear()} MANDATO®. Todos los derechos reservados.</span>
           <div className="chips">
+            <span className="chip">Tarjetas · Mercado Pago</span>
             <span className="chip">Transferencia</span>
-            <span className="chip">Retiro en el local</span>
+            <span className="chip">Envíos a todo el país</span>
           </div>
         </div>
       </footer>

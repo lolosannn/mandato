@@ -8,6 +8,6 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
-  const { status, data } = await processCheckout(body);
+  const { status, data } = await processCheckout(body, new URL(req.url).origin);
   return NextResponse.json(data, { status });
 }

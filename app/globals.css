@@ -3427,6 +3427,7 @@ body {
     height: 26px;
     flex-shrink: 0;
   }
+}
 /* ---------- Alquiler: confirmación de visita al local ---------- */
 .visit-confirm {
   display: flex;
@@ -3577,4 +3578,28 @@ body {
     background: var(--ivory);
     transform: scale(1.25);
   }
+}
+
+/* Código de descuento (checkout) */
+.coupon {
+  display: flex;
+  gap: 8px;
+}
+.coupon .input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+.coupon .input::placeholder {
+  text-transform: none;
+}
+.coupon .btn {
+  flex-shrink: 0;
+  padding-inline: 18px;
+}
+select.input {
+  appearance: auto;
+}
+.coupon .btn-dark {
+  border-color: var(--line-2);
 }

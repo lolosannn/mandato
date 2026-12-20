@@ -2,24 +2,60 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductImage } from "@/components/ProductImage";
 import { ChatIcon, LockIcon, SwapIcon, TruckIcon } from "@/components/Icons";
-import { getProduct } from "@/lib/products";
 import { money } from "@/lib/format";
 import { STORE } from "@/lib/config";
-import type { PaymentMethod, ShippingMethod } from "@/lib/checkout";
+import { IS_STATIC } from "@/lib/asset";
+import {
+  findCoupon,
+  INSTALLMENTS,
+  missingForFreeShipping,
+  quote,
+  SHIPPING,
+  TRANSFER_DISCOUNT_PCT,
+  type PaymentMethod,
+  type ShippingMethod,
+} from "@/lib/shop";
 import { postCheckout } from "@/lib/api";
 
+const PROVINCES = [
+  "Buenos Aires", "CABA", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy",
+  "La Pampa", "La Rioja", "Mendoza", "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis", "Santa Cruz",
+  "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán",
+];
+
+const cuotas = INSTALLMENTS.join(" y ");
+
 export default function Checkout() {
-  const { items, ready, subtotal } = useCart();
+  const { items, ready } = useCart();
   const router = useRouter();
 
-  const [method, setMethod] = useState<ShippingMethod>("retiro");
-  const [payment, setPayment] = useState<PaymentMethod>("transferencia");
+  const [method, setMethod] = useState<ShippingMethod>("envio");
+  const [payment, setPayment] = useState<PaymentMethod>(IS_STATIC ? "transferencia" : "mercadopago");
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState("");
+  const [couponMsg, setCouponMsg] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+
+  const q = useMemo(() => quote(items, { shipping: method, payment, coupon }), [items, method, payment, coupon]);
+  const goods = q.total - q.shipping;
+  const missing = missingForFreeShipping(goods);
+
+  function applyCoupon() {
+    const c = findCoupon(couponInput);
+    if (!couponInput.trim()) return;
+    if (c) {
+      setCoupon(c.code);
+      setCouponMsg(`${c.pct}% OFF aplicado (${c.label})`);
+    } else {
+      setCoupon("");
+      setCouponMsg("Ese código no es válido.");
+    }
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,11 +66,16 @@ export default function Checkout() {
     try {
       const { status, data } = await postCheckout({
         items,
-        customer: { email: get("email"), name: get("name"), phone: get("phone") },
-        shipping: { method, street: get("street"), city: get("city"), province: get("province"), notes: get("notes") },
+        customer: { email: get("email"), name: get("name"), phone: get("phone"), dni: get("dni") },
+        shipping: { method, street: get("street"), city: get("city"), province: get("province"), zip: get("zip"), notes: get("notes") },
         payment,
+        coupon,
       });
       if (status !== 200) throw new Error(String(data.error || "No pudimos procesar tu pedido."));
+      if (data.kind === "mercadopago" && typeof data.redirect === "string") {
+        window.location.href = data.redirect;
+        return;
+      }
       sessionStorage.setItem("mandato-last-order", JSON.stringify({ ...data, customer: get("name") }));
       router.push(`/checkout/resultado?estado=${data.kind}&pedido=${data.orderId}`);
     } catch (err) {
@@ -65,7 +106,7 @@ export default function Checkout() {
       </div>
 
       <div className="wrap checkout">
-        <form id="checkout" onSubmit={submit} noValidate={false}>
+        <form id="checkout" onSubmit={submit}>
           <fieldset>
             <legend>1 · Tus datos</legend>
             <div className="form-grid">
@@ -78,20 +119,29 @@ export default function Checkout() {
           <fieldset>
             <legend>2 · Entrega</legend>
             <label className="option">
+              <input type="radio" name="ship" checked={method === "envio"} onChange={() => setMethod("envio")} />
+              <span className="grow">
+                <span className="title">Envío a domicilio</span>
+                <span className="sub">A todo el país por {SHIPPING.carriers}. Gratis en compras de más de {money(SHIPPING.freeFrom)}.</span>
+              </span>
+              <span className="title">{missing === 0 ? "Gratis" : money(SHIPPING.cost)}</span>
+            </label>
+            <label className="option">
               <input type="radio" name="ship" checked={method === "retiro"} onChange={() => setMethod("retiro")} />
               <span className="grow"><span className="title">Retiro en el local</span><span className="sub">{STORE.address} · {STORE.hours}</span></span>
               <span className="title">Gratis</span>
-            </label>
-            <label className="option">
-              <input type="radio" name="ship" checked={method === "envio"} onChange={() => setMethod("envio")} />
-              <span className="grow"><span className="title">Envío a domicilio</span><span className="sub">El costo y la fecha los coordinamos por WhatsApp</span></span>
-              <span className="title">A coordinar</span>
             </label>
             {method === "envio" && (
               <div className="form-grid" style={{ paddingTop: 8 }}>
                 <label className="field full">Calle, número, piso y depto.<input className="input" name="street" autoComplete="street-address" required /></label>
                 <label className="field">Localidad<input className="input" name="city" autoComplete="address-level2" required /></label>
-                <label className="field">Provincia<input className="input" name="province" autoComplete="address-level1" defaultValue="Buenos Aires" /></label>
+                <label className="field">Provincia
+                  <select className="input" name="province" autoComplete="address-level1" defaultValue="Buenos Aires" required>
+                    {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+                  </select>
+                </label>
+                <label className="field">Código postal<input className="input" name="zip" autoComplete="postal-code" inputMode="numeric" required /></label>
+                <label className="field">DNI de quien recibe<input className="input" name="dni" inputMode="numeric" required /></label>
                 <label className="field full">Notas para la entrega (opcional)<input className="input" name="notes" /></label>
               </div>
             )}
@@ -99,18 +149,20 @@ export default function Checkout() {
 
           <fieldset>
             <legend>3 · Pago</legend>
+            {!IS_STATIC && (
+              <label className="option">
+                <input type="radio" name="pay" checked={payment === "mercadopago"} onChange={() => setPayment("mercadopago")} />
+                <span className="grow">
+                  <span className="title">Tarjeta o Mercado Pago</span>
+                  <span className="sub">Crédito, débito o dinero en cuenta. Hasta {cuotas} cuotas sin interés. Pagás en Mercado Pago y volvés a la web.</span>
+                </span>
+              </label>
+            )}
             <label className="option">
               <input type="radio" name="pay" checked={payment === "transferencia"} onChange={() => setPayment("transferencia")} />
               <span className="grow">
-                <span className="title">Transferencia bancaria</span>
+                <span className="title">Transferencia bancaria{TRANSFER_DISCOUNT_PCT > 0 ? ` · ${TRANSFER_DISCOUNT_PCT}% OFF` : ""}</span>
                 <span className="sub">Te mostramos los datos al confirmar y nos mandás el comprobante por WhatsApp.</span>
-              </span>
-            </label>
-            <label className="option">
-              <input type="radio" name="pay" checked={payment === "whatsapp"} onChange={() => setPayment("whatsapp")} />
-              <span className="grow">
-                <span className="title">Otro medio de pago</span>
-                <span className="sub">Tarjeta, efectivo u otro: lo coordinamos por WhatsApp.</span>
               </span>
             </label>
           </fieldset>
@@ -118,36 +170,57 @@ export default function Checkout() {
 
         <aside className="summary">
           <h2 className="display" style={{ fontSize: 32 }}>Tu pedido</h2>
-          {items.map((it) => {
-            const p = getProduct(it.slug)!;
-            return (
-              <div className="summary-line" key={`${it.slug}-${it.size}-${it.color}`}>
-                <ProductImage product={p} colorHex={p.colors.find((c) => c.name === it.color)?.hex} showName={false} />
-                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 15 }}>
-                  <span>{p.name}</span>
-                  <span style={{ fontSize: 13, color: "var(--muted)" }}>Talle {it.size} · {it.color} · ×{it.quantity}</span>
-                  <span style={{ marginTop: "auto" }}>{money(p.price * it.quantity)}</span>
-                </div>
+          {q.lines.map((l) => (
+            <div className="summary-line" key={`${l.slug}-${l.size}-${l.color}`}>
+              <ProductImage product={l.product} colorHex={l.product.colors.find((c) => c.name === l.color)?.hex} showName={false} />
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 15 }}>
+                <span>{l.product.name}</span>
+                <span style={{ fontSize: 13, color: "var(--muted)" }}>Talle {l.size} · {l.color} · ×{l.quantity}</span>
+                <span style={{ marginTop: "auto" }}>{money(l.lineTotal)}</span>
               </div>
-            );
-          })}
+            </div>
+          ))}
           <Link href="/carrito" style={{ fontSize: 14 }}>Editar carrito</Link>
+
+          <div className="coupon">
+            <input
+              className="input"
+              placeholder="Código de descuento"
+              aria-label="Código de descuento"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyCoupon())}
+            />
+            <button type="button" className="btn btn-dark" onClick={applyCoupon}>Aplicar</button>
+          </div>
+          {couponMsg && (coupon
+            ? <span style={{ fontSize: 13, color: "var(--brass-text)" }}>{couponMsg}</span>
+            : <p className="error" role="alert" style={{ margin: 0, fontSize: 13 }}>{couponMsg}</p>)}
+
           <dl className="totals">
             <dt>Subtotal</dt>
-            <dd>{money(subtotal)}</dd>
+            <dd>{money(q.subtotal)}</dd>
+            {q.couponOff > 0 && (<><dt>Descuento {q.coupon?.code}</dt><dd>−{money(q.couponOff)}</dd></>)}
+            {q.transferOff > 0 && (<><dt>Descuento transferencia</dt><dd>−{money(q.transferOff)}</dd></>)}
             <dt>Envío</dt>
-            <dd>{method === "retiro" ? "Gratis" : "A coordinar"}</dd>
+            <dd>{q.shipping > 0 ? money(q.shipping) : "Gratis"}</dd>
             <dt className="total">Total</dt>
-            <dd className="total">{money(subtotal)}{method === "envio" ? " + envío" : ""}</dd>
+            <dd className="total">{money(q.total)}</dd>
           </dl>
+          {method === "envio" && missing > 0 && (
+            <span style={{ fontSize: 13, color: "var(--muted)" }}>Te faltan {money(missing)} para el envío gratis.</span>
+          )}
+          {payment === "mercadopago" && (
+            <span style={{ fontSize: 13, color: "var(--muted)" }}>{INSTALLMENTS.map((n) => `${n} cuotas sin interés de ${money(q.total / n)}`).join(" · ")}</span>
+          )}
           {error && <p className="error" role="alert" style={{ margin: 0 }}>{error}</p>}
           <button className="btn btn-gold btn-block" form="checkout" disabled={sending || !ready} style={{ minHeight: 58 }}>
-            {sending ? "Procesando…" : payment === "whatsapp" ? <><ChatIcon /> Seguir por WhatsApp</> : "Confirmar pedido"}
+            {sending ? "Procesando…" : payment === "mercadopago" ? "Pagar con Mercado Pago" : "Confirmar pedido"}
           </button>
           <ul className="trust">
-            <li><ChatIcon size={18} />Te confirmamos stock y talle por WhatsApp</li>
-            <li><TruckIcon size={18} />Retiro en el local o envío a coordinar</li>
-            <li><SwapIcon />Cambios en el local</li>
+            <li><TruckIcon size={18} />Envíos a todo el país por {SHIPPING.carriers}</li>
+            <li><SwapIcon />Tenés 30 días para cambiar tu prenda</li>
+            <li><ChatIcon size={18} />¿Dudas? Te ayudamos por WhatsApp</li>
           </ul>
         </aside>
       </div>

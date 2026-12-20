@@ -1,5 +1,5 @@
 // Llamadas del navegador. En la versión estática (GitHub Pages) no hay API:
-// se usa la misma lógica directamente en el navegador.
+// se usa la misma lógica en el navegador y solo está la transferencia.
 import { IS_STATIC } from "./asset";
 import type { Body, CheckoutResult } from "./checkout";
 

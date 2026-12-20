@@ -26,8 +26,8 @@ export function Header() {
     <>
       <div className="announce">
         <div className="wrap">
-          <span>Retiro gratis en el local</span>
-          <span>Pagá por transferencia</span>
+          <span>Envío gratis desde $200.000</span>
+          <span>3 y 6 cuotas sin interés</span>
           <span>{STORE.address}</span>
         </div>
       </div>

@@ -112,7 +112,7 @@ export function ProductBuy({ product, children }: { product: Product; children: 
           <details className="acc">
             <summary>Cambios y devoluciones</summary>
             <p>
-              Los cambios de talle o color se hacen en el local. <Link href="/ayuda#cambios">Ver más</Link>.
+              Tenés 30 días para cambiar talle o color, en el local o por WhatsApp. <Link href="/ayuda#cambios">Ver más</Link>.
             </p>
           </details>
         </div>

@@ -5,7 +5,7 @@ import { useCart } from "@/components/CartProvider";
 import { ProductImage } from "@/components/ProductImage";
 import { getProduct } from "@/lib/products";
 import { money } from "@/lib/format";
-import { STORE } from "@/lib/config";
+import { INSTALLMENTS, missingForFreeShipping, SHIPPING } from "@/lib/shop";
 
 export default function Carrito() {
   const { items, ready, subtotal, setQty, remove } = useCart();
@@ -58,9 +58,14 @@ export default function Carrito() {
               <dt>Subtotal</dt>
               <dd>{money(subtotal)}</dd>
             </dl>
+            <span style={{ fontSize: 14, color: "var(--muted-2)" }}>
+              {missingForFreeShipping(subtotal) === 0
+                ? "¡Tenés envío gratis!"
+                : `Te faltan ${money(missingForFreeShipping(subtotal))} para el envío gratis (si no, ${money(SHIPPING.cost)}).`}
+            </span>
             <Link className="btn btn-gold btn-block" href="/checkout" style={{ minHeight: 58 }}>Finalizar compra</Link>
             <span style={{ fontSize: 13, color: "var(--muted)" }}>
-              Pagás por transferencia u otro medio que coordinamos por WhatsApp. Retiro gratis en {STORE.address}.
+              Hasta {INSTALLMENTS.join(" y ")} cuotas sin interés con tarjeta, o transferencia. Retiro gratis en el local.
             </span>
           </aside>
         </div>

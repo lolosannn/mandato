@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { STORE, whatsappLink } from "@/lib/config";
+import { money } from "@/lib/format";
+import { INSTALLMENTS, SHIPPING, TRANSFER_DISCOUNT_PCT } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Ayuda",
@@ -14,15 +16,16 @@ export default function Ayuda() {
         <h1 className="display h2" style={{ marginTop: 12 }}>Comprá con tranquilidad</h1>
         <div className="prose">
           <h2 id="envios">Envíos y retiro</h2>
-          <p>Podés retirar tu compra sin cargo en {STORE.addressFull} ({STORE.hours}). Te avisamos por WhatsApp cuando esté lista.</p>
           <p>
-            Si preferís recibirla en tu casa, elegí envío a domicilio al finalizar la compra y coordinamos el costo y la fecha por{" "}
-            <a href={whatsappLink("Hola Mandato! Quería consultar por un envío.")} target="_blank" rel="noopener">WhatsApp</a>.
+            Enviamos a todo el país por {SHIPPING.carriers}. El envío cuesta {money(SHIPPING.cost)} y es <b>gratis en compras de más de {money(SHIPPING.freeFrom)}</b>.
+            Cuando despachamos tu pedido te pasamos el número de seguimiento por WhatsApp.
           </p>
+          <p>Si preferís, retirás tu compra sin cargo en {STORE.addressFull} ({STORE.hours}). Te avisamos por WhatsApp cuando esté lista.</p>
 
           <h2 id="cambios">Cambios y devoluciones</h2>
           <p>
-            Los cambios de talle o color se hacen en el local, con la prenda sin uso y con etiqueta. Acercate y te explicamos las condiciones.
+            Tenés 30 días desde la compra para cambiar talle o color, con la prenda sin uso y con etiqueta. Podés hacerlo en el local o escribirnos por{" "}
+            <a href={whatsappLink("Hola Mandato! Quiero hacer un cambio.")} target="_blank" rel="noopener">WhatsApp</a> y lo coordinamos.
           </p>
           <p>
             Por la Ley de Defensa del Consumidor, en compras online tenés 10 días corridos para arrepentirte de la compra (botón de arrepentimiento).
@@ -53,9 +56,11 @@ export default function Ayuda() {
 
           <h2 id="pagos">Medios de pago</h2>
           <p>
-            En la tienda online pagás por transferencia bancaria: al confirmar el pedido te mostramos los datos y nos mandás el comprobante por WhatsApp.
-            Si querés pagar con otro medio, elegí "Otro medio de pago" y lo coordinamos por{" "}
-            <a href={whatsappLink("Hola Mandato! Quería consultar por los medios de pago.")} target="_blank" rel="noopener">WhatsApp</a>.
+            Pagás con tarjeta de crédito o débito, o con dinero en Mercado Pago, en hasta {INSTALLMENTS.join(" y ")} cuotas sin interés.
+            El pago se hace en la pantalla segura de Mercado Pago: nosotros nunca vemos los datos de tu tarjeta.
+          </p>
+          <p>
+            También podés pagar por transferencia bancaria{TRANSFER_DISCOUNT_PCT > 0 ? ` con ${TRANSFER_DISCOUNT_PCT}% OFF` : ""}: al confirmar el pedido te mostramos los datos y nos mandás el comprobante por WhatsApp.
           </p>
         </div>
       </div>

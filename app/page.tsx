@@ -43,8 +43,8 @@ export default function Home() {
       {/* Beneficios */}
       <section className="band">
         <div className="wrap perks">
-          <div className="perk"><TruckIcon /><div><b>Retiro en el local</b><small>Sin cargo en {STORE.address}</small></div></div>
-          <div className="perk"><ShieldIcon /><div><b>Pagá por transferencia</b><small>Otros medios, por WhatsApp</small></div></div>
+          <div className="perk"><TruckIcon /><div><b>Envíos a todo el país</b><small>Gratis en compras de más de $200.000</small></div></div>
+          <div className="perk"><ShieldIcon /><div><b>3 y 6 cuotas sin interés</b><small>Con todas las tarjetas</small></div></div>
           <div className="perk"><HangerIcon /><div><b>Venta y alquiler</b><small>El traje justo para cada ocasión</small></div></div>
           <div className="perk"><CalendarIcon size={28} /><div><b>Atención personalizada</b><small>Asesoramiento y prueba en el local</small></div></div>
         </div>
