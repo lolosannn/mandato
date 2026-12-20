@@ -28,7 +28,7 @@ export default function Alquiler() {
           </div>
         </div>
         <div className="split-media">
-          <img src={asset("/img/local-vidriera.webp")} alt="Vidriera de Mandato con trajes en exhibición" />
+          <img src={asset("/productos/ambo-negro-noche.webp")} alt="Hombre de traje negro y corbata en una fiesta de noche" style={{ objectPosition: "50% 10%" }} />
         </div>
       </section>
 
