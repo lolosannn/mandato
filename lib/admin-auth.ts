@@ -1,4 +1,4 @@
-// Acceso al panel de admin: una contraseña (variable ADMIN_PASSWORD en Netlify)
+// Acceso al panel de admin: una contraseña (variable ADMIN_PASSWORD en Cloudflare)
 // y una cookie firmada que dura 7 días. Solo servidor.
 import { createHmac, timingSafeEqual, createHash } from "node:crypto";
 import { cookies } from "next/headers";
@@ -57,6 +57,17 @@ export async function isAdmin() {
 // Para las rutas de API: además de la cookie, el pedido tiene que venir de la propia web.
 export async function adminRequest(req: Request) {
   const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin) return false;
+  if (origin) {
+    // Se compara con la dirección del pedido y con el host que mandó el navegador
+    // (según el hosting, una de las dos puede venir reescrita).
+    let originHost = "";
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      return false;
+    }
+    const hosts = [new URL(req.url).host, req.headers.get("host"), req.headers.get("x-forwarded-host")];
+    if (!hosts.includes(originHost)) return false;
+  }
   return isAdmin();
 }

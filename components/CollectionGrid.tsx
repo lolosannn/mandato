@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import Link from "next/link";
 import { CATEGORIES, type Product } from "@/lib/products";
 import { asset } from "@/lib/asset";
@@ -7,10 +5,13 @@ import { Reveal } from "./Reveal";
 import { ArrowRight } from "./Icons";
 
 // Grilla tipo "bento" con todas las categorías, agrupadas por rubro.
-// Foto de cada bloque: /public/img/coleccion/<categoria>.webp (si existe).
+// Foto de cada bloque: /public/img/coleccion/<categoria>.webp. Si agregás una foto
+// nueva en esa carpeta, sumá la categoría a esta lista (en Cloudflare el servidor
+// no puede revisar la carpeta public/).
+const WITH_PHOTO = new Set(["trajes", "camisas", "pantalones", "calzado", "sweaters", "accesorios"]);
+
 function categoryImage(id: string) {
-  const rel = `/img/coleccion/${id}.webp`;
-  if (fs.existsSync(path.join(process.cwd(), "public", rel))) return rel;
+  if (WITH_PHOTO.has(id)) return `/img/coleccion/${id}.webp`;
   return FALLBACK[id] ?? null;
 }
 

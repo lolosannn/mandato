@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Demasiados intentos. Esperá 15 minutos." }, { status: 429 });
   }
   if (!adminEnabled()) {
-    return NextResponse.json({ error: "El panel todavía no está activado (falta ADMIN_PASSWORD en Netlify)." }, { status: 503 });
+    return NextResponse.json({ error: "El panel todavía no está activado (falta ADMIN_PASSWORD en Cloudflare)." }, { status: 503 });
   }
   const body = await readJson<{ password?: string }>(req, 1000);
   if (!checkPassword(body?.password)) {

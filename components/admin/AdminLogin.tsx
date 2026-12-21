@@ -40,7 +40,7 @@ export function AdminLogin({ enabled }: { enabled: boolean }) {
           </>
         ) : (
           <p style={{ margin: 0, color: "var(--muted-2)" }}>
-            El panel todavía no está activado. Hay que cargar la variable <b>ADMIN_PASSWORD</b> en Netlify (mínimo 8 caracteres).
+            El panel todavía no está activado. Hay que cargar la variable <b>ADMIN_PASSWORD</b> en Cloudflare (mínimo 8 caracteres).
           </p>
         )}
       </form>

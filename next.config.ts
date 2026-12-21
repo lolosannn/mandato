@@ -42,6 +42,15 @@ const nextConfig: NextConfig = {
   ...(isPages
     ? { output: "export", trailingSlash: true, images: { unoptimized: true } }
     : {
+        // mandato.com.ar (sin www) y mandato.ar van al dominio principal.
+        async redirects() {
+          return ["mandato.com.ar", "mandato.ar", "www.mandato.ar"].map((host) => ({
+            source: "/:path*",
+            has: [{ type: "host" as const, value: host }],
+            destination: "https://www.mandato.com.ar/:path*",
+            permanent: true,
+          }));
+        },
         async headers() {
           return [
             { source: "/:path*", headers: securityHeaders },

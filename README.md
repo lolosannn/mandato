@@ -32,7 +32,7 @@ npm run dev                  # http://localhost:3000
 | Datos del local, WhatsApp, horarios | `lib/config.ts` y `.env.example` |
 | Datos de transferencia | variables `TRANSFER_ALIAS`, `TRANSFER_CBU`, `TRANSFER_TITULAR` |
 | Costo de envío, envío gratis, cuotas, descuentos y códigos | `lib/shop.ts` |
-| Mercado Pago | variable `MP_ACCESS_TOKEN` (secreta, solo en Netlify) |
+| Mercado Pago | variable `MP_ACCESS_TOKEN` (secreta, solo en Cloudflare) |
 | Mail de cada venta | variables `RESEND_API_KEY`, `ORDER_EMAIL`, `RESEND_FROM` |
 | Datos legales (titular, CUIT, Data Fiscal) | `lib/legal.ts` y variables `NEXT_PUBLIC_CUIT`, `NEXT_PUBLIC_DATA_FISCAL_URL` |
 | Términos, privacidad y botón de arrepentimiento | `app/terminos`, `app/privacidad`, `app/arrepentimiento` |
@@ -49,10 +49,5 @@ npm run dev                  # http://localhost:3000
 
 ## Deploy
 
-Recomendado: **Netlify** (plan gratis, permite uso comercial). Paso a paso en [NETLIFY.md](NETLIFY.md).
-
-## Vista previa en GitHub Pages
-
-El workflow `.github/workflows/pages.yml` publica una versión estática en
-`https://<usuario>.github.io/mandato/` en cada push. Como no tiene servidor, ahí solo funciona el pago por transferencia: Mercado Pago necesita el deploy en Netlify. Para activarlo:
-**Settings → Pages → Source: GitHub Actions**.
+**Cloudflare Workers** (plan gratis, permite uso comercial). Lo del panel se guarda en
+Cloudflare R2. Paso a paso en [CLOUDFLARE.md](CLOUDFLARE.md).

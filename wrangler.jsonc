@@ -1,0 +1,15 @@
+// Configuración de Cloudflare Workers (plan gratis). Paso a paso en CLOUDFLARE.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mandato",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mandato" }],
+  // Lo que se guarda desde el panel (productos, portada, fotos, pedidos, visitas).
+  "r2_buckets": [{ "binding": "MANDATO_DATA", "bucket_name": "mandato-data" }],
+  // Las variables cargadas en el panel de Cloudflare no se borran en cada deploy.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

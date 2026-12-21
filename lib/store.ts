@@ -1,6 +1,7 @@
-// Dónde se guarda lo que se edita en el panel. En Netlify: Netlify Blobs (gratis,
-// viene con el sitio). En la compu (npm run dev): la carpeta .data/.
-// Solo servidor (usa el disco y Netlify Blobs).
+// Dónde se guarda lo que se edita en el panel. En Cloudflare: un bucket de R2
+// (gratis hasta 10 GB) conectado al sitio con el nombre MANDATO_DATA.
+// En la compu (npm run dev): la carpeta .data/.
+// Solo servidor.
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { connection } from "next/server";
@@ -10,29 +11,37 @@ import { DEFAULT_SITE, type SiteData } from "./site";
 
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 
-type Blobs = {
-  get(key: string, opts: { type: "json" }): Promise<unknown>;
-  get(key: string, opts: { type: "arrayBuffer" }): Promise<ArrayBuffer | null>;
-  getWithMetadata(key: string, opts: { type: "arrayBuffer" }): Promise<{ data: ArrayBuffer; metadata: Record<string, unknown> } | null>;
-  setJSON(key: string, value: unknown): Promise<unknown>;
-  list(opts: { prefix: string }): Promise<{ blobs: { key: string }[] }>;
-  set(key: string, value: ArrayBuffer, opts?: { metadata?: Record<string, unknown> }): Promise<unknown>;
+type R2Object = {
+  json(): Promise<unknown>;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  httpMetadata?: { contentType?: string };
+};
+type Bucket = {
+  get(key: string): Promise<R2Object | null>;
+  put(key: string, value: ArrayBuffer | string, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  list(opts: { prefix: string; cursor?: string }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
 };
 
-// Devuelve el almacén de Netlify, o null si no estamos en Netlify.
-async function netlifyStore(name: string): Promise<Blobs | null> {
+// Devuelve el bucket de R2, o null si no estamos en Cloudflare (npm run dev).
+async function bucket(): Promise<Bucket | null> {
+  let env: Record<string, unknown>;
   try {
-    // Fuera de Netlify, getStore falla y se usa la carpeta local.
-    const { getStore } = await import("@netlify/blobs");
-    return getStore({ name }) as unknown as Blobs;
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    env = (await getCloudflareContext({ async: true })).env as unknown as Record<string, unknown>;
   } catch {
-    return null;
+    return null; // fuera de Cloudflare: carpeta local
   }
+  const b = env.MANDATO_DATA as Bucket | undefined;
+  if (!b) throw new Error("Falta conectar el bucket R2 MANDATO_DATA (ver CLOUDFLARE.md)");
+  return b;
 }
 
-// Si Netlify tarda o falla, no se cae la web: se corta a los pocos segundos.
+// Cada "almacén" (site, media, orders, visits…) es una carpeta dentro del bucket.
+const k = (name: string, key: string) => `${name}/${key}`;
+
+// Si R2 tarda o falla, no se cae la web: se corta a los pocos segundos.
 function withTimeout<T>(p: Promise<T>, ms = 4000): Promise<T> {
-  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Netlify Blobs no respondió a tiempo")), ms))]);
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("El almacenamiento no respondió a tiempo")), ms))]);
 }
 
 export let lastStoreError = "";
@@ -50,19 +59,17 @@ function merge(saved: Partial<SiteData> | null): SiteData {
 async function readSite(): Promise<SiteData> {
   if (IS_STATIC) return DEFAULT_SITE;
   await connection(); // siempre lo último guardado, nunca una copia vieja
-  const store = await netlifyStore("site");
   try {
+    const store = await bucket();
     if (store) {
-      // En Netlify, pedir una clave que no existe se queda colgado: primero se fija si está.
-      const { blobs } = await withTimeout(store.list({ prefix: "site" }));
-      if (!blobs.some((x) => x.key === "site")) return DEFAULT_SITE;
-      return merge((await withTimeout(store.get("site", { type: "json" }))) as Partial<SiteData> | null);
+      const obj = await withTimeout(store.get(k("site", "site")));
+      return merge(obj ? ((await obj.json()) as Partial<SiteData>) : null);
     }
     const raw = await fs.readFile(path.join(LOCAL_DIR, "site.json"), "utf8");
     return merge(JSON.parse(raw));
   } catch (e) {
     lastStoreError = e instanceof Error ? e.message : String(e);
-    if (store) console.error("[store] no se pudo leer:", lastStoreError);
+    if (!(e && typeof e === "object" && "code" in e && e.code === "ENOENT")) console.error("[store] no se pudo leer:", lastStoreError);
     return DEFAULT_SITE;
   }
 }
@@ -70,13 +77,16 @@ async function readSite(): Promise<SiteData> {
 // Una sola lectura por pedido aunque varias partes de la página la usen.
 export const getSite = cache(readSite);
 
+const JSON_TYPE = { httpMetadata: { contentType: "application/json" } };
+
 export async function saveSite(data: SiteData) {
   const value = { ...data, updatedAt: new Date().toISOString() };
-  const store = await netlifyStore("site");
+  const store = await bucket();
   if (store) {
-    await withTimeout(store.setJSON("site", value), 10000);
+    const body = JSON.stringify(value);
+    await withTimeout(store.put(k("site", "site"), body, JSON_TYPE), 10000);
     // Copia de seguridad por si algo sale mal.
-    await withTimeout(store.setJSON(`backup/${value.updatedAt}`, value), 10000);
+    await withTimeout(store.put(k("site", `backup/${value.updatedAt}`), body, JSON_TYPE), 10000);
     return value;
   }
   await fs.mkdir(LOCAL_DIR, { recursive: true });
@@ -87,9 +97,9 @@ export async function saveSite(data: SiteData) {
 // ---------- Fotos subidas desde el panel ----------
 
 export async function saveMedia(key: string, data: ArrayBuffer, type: string) {
-  const store = await netlifyStore("media");
+  const store = await bucket();
   if (store) {
-    await withTimeout(store.set(key, data, { metadata: { type } }), 15000);
+    await withTimeout(store.put(k("media", key), data, { httpMetadata: { contentType: type } }), 15000);
     return;
   }
   await fs.mkdir(path.join(LOCAL_DIR, "media"), { recursive: true });
@@ -98,10 +108,10 @@ export async function saveMedia(key: string, data: ArrayBuffer, type: string) {
 }
 
 export async function readMedia(key: string): Promise<{ data: ArrayBuffer; type: string } | null> {
-  const store = await netlifyStore("media");
+  const store = await bucket();
   if (store) {
-    const r = await withTimeout(store.getWithMetadata(key, { type: "arrayBuffer" }));
-    return r ? { data: r.data, type: String(r.metadata.type ?? "image/webp") } : null;
+    const obj = await withTimeout(store.get(k("media", key)));
+    return obj ? { data: await obj.arrayBuffer(), type: obj.httpMetadata?.contentType ?? "image/webp" } : null;
   }
   try {
     const buf = await fs.readFile(path.join(LOCAL_DIR, "media", key));
@@ -113,26 +123,35 @@ export async function readMedia(key: string): Promise<{ data: ArrayBuffer; type:
 }
 
 // ---------- Datos sueltos (pedidos, visitas) ----------
-// En Netlify, pedir una clave que no existe se cuelga: por eso blobGet lista antes.
 
 const localFile = (name: string, key: string) => path.join(LOCAL_DIR, name, `${encodeURIComponent(key)}.json`);
 
 export async function blobList(name: string, prefix = ""): Promise<string[]> {
-  const store = await netlifyStore(name);
-  if (store) return (await withTimeout(store.list({ prefix }), 8000)).blobs.map((b) => b.key);
+  const store = await bucket();
+  if (store) {
+    const keys: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const r = await withTimeout(store.list({ prefix: k(name, prefix), cursor }), 8000);
+      keys.push(...r.objects.map((o) => o.key.slice(name.length + 1)));
+      cursor = r.truncated ? r.cursor : undefined;
+    } while (cursor);
+    return keys;
+  }
   try {
     const files = await fs.readdir(path.join(LOCAL_DIR, name));
-    return files.map((f) => decodeURIComponent(f.replace(/\.json$/, ""))).filter((k) => k.startsWith(prefix));
+    return files.map((f) => decodeURIComponent(f.replace(/\.json$/, ""))).filter((x) => x.startsWith(prefix));
   } catch {
     return [];
   }
 }
 
-export async function blobGet<T>(name: string, key: string, known = false): Promise<T | null> {
-  const store = await netlifyStore(name);
+// `known` queda por compatibilidad: en R2 pedir una clave que no existe devuelve null al toque.
+export async function blobGet<T>(name: string, key: string, _known = false): Promise<T | null> {
+  const store = await bucket();
   if (store) {
-    if (!known && !(await blobList(name, key)).includes(key)) return null;
-    return (await withTimeout(store.get(key, { type: "json" }))) as T | null;
+    const obj = await withTimeout(store.get(k(name, key)));
+    return obj ? ((await obj.json()) as T) : null;
   }
   try {
     return JSON.parse(await fs.readFile(localFile(name, key), "utf8")) as T;
@@ -142,9 +161,9 @@ export async function blobGet<T>(name: string, key: string, known = false): Prom
 }
 
 export async function blobSet(name: string, key: string, value: unknown) {
-  const store = await netlifyStore(name);
+  const store = await bucket();
   if (store) {
-    await withTimeout(store.setJSON(key, value), 10000);
+    await withTimeout(store.put(k(name, key), JSON.stringify(value), JSON_TYPE), 10000);
     return;
   }
   await fs.mkdir(path.join(LOCAL_DIR, name), { recursive: true });
