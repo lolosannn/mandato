@@ -31,7 +31,7 @@ export type PublicSite = Omit<SiteData, "coupons">;
 export const DEFAULT_SITE: SiteData = {
   products: PRODUCTS,
   coupons: [{ code: "CANAL20", pct: 20, label: "Canal de WhatsApp", active: true }],
-  announce: ["Envío gratis desde $200.000", "3 y 6 cuotas sin interés", "Alem 131, Monte Grande"],
+  announce: ["Envío gratis desde $150.000", "3 y 6 cuotas sin interés", "Alem 131, Monte Grande"],
   hero: {
     eyebrow: "Sastrería y moda masculina · Desde 2008",
     title: "Tu mejor versión empieza por",
@@ -41,7 +41,7 @@ export const DEFAULT_SITE: SiteData = {
     imageAlt: "Hombre con saco celeste y camisa a rayas caminando por una avenida arbolada",
     imageFocus: "center 20%",
   },
-  shipping: { cost: 7000, freeFrom: 200000 },
+  shipping: { cost: 7000, freeFrom: 150000 },
   transferPct: 0,
 };
 
