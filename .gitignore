@@ -15,3 +15,4 @@ next-env.d.ts
 .wrangler
 .dev.vars
 .dev.vars.*
+capturas

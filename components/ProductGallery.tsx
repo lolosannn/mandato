@@ -1,15 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Product } from "@/lib/products";
+import { colorPhotos, type Color, type Product } from "@/lib/products";
 import { asset } from "@/lib/asset";
 import { ProductImage } from "./ProductImage";
 
 // Galería de la ficha: en celular se desliza con el dedo (con puntos abajo);
 // en compu, miniaturas a la izquierda. Sin fotos, muestra el placeholder de marca.
-export function ProductGallery({ product, colorHex, colorImage, children }: { product: Product; colorHex?: string; colorImage?: string; children?: React.ReactNode }) {
-  // Si el color elegido tiene foto propia, va primera.
-  const imgs = colorImage ? [colorImage, ...product.images.filter((s) => s !== colorImage)] : product.images;
+export function ProductGallery({ product, color, children }: { product: Product; color?: Color; children?: React.ReactNode }) {
+  // Solo fotos del color elegido (nunca de otro color).
+  const imgs = colorPhotos(product, color);
+  const colorHex = color?.hex;
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
 

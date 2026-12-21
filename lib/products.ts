@@ -52,8 +52,10 @@ const PANT_SIZES = ["38", "40", "42", "44", "46", "48", "50"];
 const SHOE_SIZES = ["39", "40", "41", "42", "43", "44", "45"];
 const KNIT_SIZES = ["S", "M", "L", "XL", "XXL"];
 
+export const VARIOS_NAME = "Varios colores";
+
 const VARIOS: Color = {
-  name: "Varios colores",
+  name: VARIOS_NAME,
   hex: "conic-gradient(#1F2A44, #5E1A22, #B08A5B, #4A4A4C, #1F2A44)",
 };
 
@@ -68,8 +70,6 @@ export const PRODUCTS: Product[] = [
     price: 299999,
     colors: [
       { name: "Negro", hex: "#141414", image: "/productos/ambo-negro.webp" },
-      { name: "Azul marino", hex: "#1F2A44" },
-      { name: "Gris", hex: "#6E6E70" },
     ],
     sizes: ["38", "40", "42", "44", "46", "48", "50", "52", "54", "56"],
     description: "Ambo en tela Super 100: liviana, suave y con una caída impecable.",
@@ -163,7 +163,7 @@ export const PRODUCTS: Product[] = [
     description: "Alquiler de smoking para tu evento. Vení al local, te lo probás y te contamos todas las condiciones.",
     details: ["Saco y pantalón", "Prueba en el local"],
     weightKg: 2,
-    images: ["/productos/smoking-azul-marino.webp", "/productos/smoking-negro.webp"],
+    images: ["/productos/smoking-azul-marino.webp"],
   },
   {
     slug: "alquiler-ambo-mecanico",
@@ -284,18 +284,15 @@ export const PRODUCTS: Product[] = [
     colors: [
       { name: "Negro", hex: "#141414", image: "/productos/sweater-negro.webp" },
       { name: "Azul marino", hex: "#1F2A44", image: "/productos/sweater-azul-marino.webp" },
-      { name: "Beige", hex: "#C8B08C" },
-      { name: "Gris medio", hex: "#7A7A7C" },
       { name: "Bordeaux", hex: "#5E1A22", image: "/productos/sweater-bordeaux.webp" },
       { name: "Gris medio melange", hex: "#8A8A8C", image: "/productos/sweater-gris-medio-melange.webp" },
       { name: "Gris topo melange", hex: "#7D7266", image: "/productos/sweater-gris-topo-melange.webp" },
-      { name: "Azul melange", hex: "#4A5A78" },
     ],
     sizes: KNIT_SIZES,
     description: "Sweater de hilo, disponible en distintos colores.",
     details: ["Hilo"],
     weightKg: 0.5,
-    images: ["/productos/sweaters.webp", "/productos/sweaters-local.webp"],
+    images: ["/productos/sweater-negro.webp"],
     featured: true,
   },
   {
@@ -358,6 +355,24 @@ export const PRODUCTS: Product[] = [
     images: ["/productos/mono-negro.webp", "/productos/mono-azul-marino.webp", "/productos/mono-bordo.webp", "/productos/mono-lunares.webp"],
   },
 ];
+
+// Colores que se muestran: si el producto tiene varios colores, solo los que tienen
+// foto propia (un color sin foto no se ofrece). Con un solo color, se muestra siempre.
+export function shownColors(p: Product): Color[] {
+  if (p.colors.length < 2) return p.colors;
+  const withPhoto = p.colors.filter((c) => c.image);
+  return withPhoto.length ? withPhoto : p.colors;
+}
+
+// Fotos de la galería para el color elegido: solo fotos de ese color.
+// Las fotos generales del producto (images) se toman como del primer color, así que
+// se suman solo cuando está elegido ese, y nunca las que son de otro color.
+export function colorPhotos(p: Product, color?: Color): string[] {
+  if (!color?.image) return p.images;
+  const otherColors = new Set(p.colors.filter((c) => c.name !== color.name).map((c) => c.image));
+  const extra = p.colors[0]?.name === color.name ? p.images.filter((s) => !otherColors.has(s)) : [];
+  return [...new Set([color.image, ...extra])];
+}
 
 export function getCategory(id: string) {
   return CATEGORIES.find((c) => c.id === id);
