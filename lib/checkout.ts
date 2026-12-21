@@ -5,6 +5,7 @@ import { CARRIERS, quote, type PaymentMethod, type ShippingMethod } from "@/lib/
 import { findCoupon, type SiteData } from "@/lib/site";
 import type { OrderRecord } from "@/lib/order-types";
 import { clean } from "@/lib/security";
+import { LEGAL } from "@/lib/legal";
 
 export type { PaymentMethod, ShippingMethod };
 
@@ -122,10 +123,13 @@ export async function processCheckout(
     data: {
       kind: "transferencia",
       ...order,
+      // Datos que ve el comprador (no son secretos). Se pueden cambiar con variables en Cloudflare.
       bank: {
         alias: process.env.TRANSFER_ALIAS || "mandatomg",
         cbu: process.env.TRANSFER_CBU || "",
-        holder: process.env.TRANSFER_TITULAR || "",
+        holder: process.env.TRANSFER_TITULAR || LEGAL.holder,
+        cuit: LEGAL.cuit,
+        entity: process.env.TRANSFER_ENTIDAD || "Mercado Pago",
       },
     },
   };

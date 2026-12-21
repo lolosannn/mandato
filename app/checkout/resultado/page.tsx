@@ -13,7 +13,7 @@ type TransferOrder = {
   shipping: string;
   summary: string[];
   customer?: string;
-  bank: { alias: string; cbu: string; holder: string };
+  bank: { alias: string; cbu: string; holder: string; cuit?: string; entity?: string };
 };
 
 // Mercado Pago vuelve con ?status=approved|pending|rejected (o collection_status).
@@ -79,8 +79,10 @@ function Resultado() {
             <dl className="info-list">
               <dt>Total</dt><dd style={{ fontSize: 22, color: "var(--brass-text)" }}>{money(order.total)}</dd>
               {order.bank.alias && (<><dt>Alias</dt><dd>{order.bank.alias}</dd></>)}
-              {order.bank.cbu && (<><dt>CBU</dt><dd>{order.bank.cbu}</dd></>)}
+              {order.bank.cbu && (<><dt>CVU</dt><dd>{order.bank.cbu}</dd></>)}
               {order.bank.holder && (<><dt>Titular</dt><dd>{order.bank.holder}</dd></>)}
+              {order.bank.cuit && (<><dt>CUIT</dt><dd>{order.bank.cuit}</dd></>)}
+              {order.bank.entity && (<><dt>Entidad</dt><dd>{order.bank.entity}</dd></>)}
             </dl>
             {!order.bank.alias && !order.bank.cbu && (
               <p style={{ margin: 0, fontSize: 15, color: "var(--muted-2)" }}>Escribinos por WhatsApp y te pasamos los datos bancarios.</p>
