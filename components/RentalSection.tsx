@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { RentalVisit } from "./RentalVisit";
+import { HowToGetThere } from "./RentalVisit";
 import { asset } from "@/lib/asset";
 import { CalendarIcon, HangerIcon, SwapIcon } from "./Icons";
 
 const OCCASIONS = ["casamiento", "graduación", "fiesta de egresados", "bautismo", "evento de empresa"];
 
 const STEPS = [
-  { title: "Reservá", text: "Reservá tu prueba y vení al local. Ideal 2 o 3 semanas antes.", icon: <CalendarIcon size={22} /> },
+  { title: "Vení al local", text: "Sin turno, dentro del horario. Ideal 2 o 3 semanas antes.", icon: <CalendarIcon size={22} /> },
   { title: "Probá", text: "Un asesor te arma el look completo y elegís con calma.", icon: <HangerIcon size={22} /> },
   { title: "Elegí", text: "Te contamos las condiciones y te llevás el que más te guste.", icon: <SwapIcon size={22} /> },
   { title: "Lucite", text: "Lo retirás antes del evento y lo devolvés después.", icon: <span className="rent-star" aria-hidden="true">✦</span> },
@@ -73,7 +73,7 @@ export function RentalSection() {
             Vení al local, te probás el traje con un asesor y elegís el ideal para tu evento. Vos solo te ocupás de disfrutar.
           </p>
           <div className="actions rv-up" style={{ transitionDelay: "0.35s" }}>
-            <RentalVisit className="btn btn-gold btn-shine" />
+            <HowToGetThere className="btn btn-gold btn-shine" />
             <Link className="btn btn-line" href="/alquiler">Ver precios</Link>
           </div>
         </div>
