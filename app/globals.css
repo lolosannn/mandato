@@ -43,6 +43,10 @@ body {
 img {
   max-width: 100%;
   display: block;
+  /* Sin arrastrar ni "guardar imagen" al mantener apretado en el celular. */
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 a {

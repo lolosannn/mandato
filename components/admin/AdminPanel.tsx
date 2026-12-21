@@ -109,25 +109,30 @@ export function AdminPanel() {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
-  async function save() {
-    if (!site) return;
+  // `next` permite guardar un estado nuevo al toque (por ejemplo, al borrar un producto).
+  async function save(next?: SiteData, okText = "¡Guardado! Ya se ve en la web.") {
+    const toSave = next ?? site;
+    if (!toSave) return false;
     setSaving(true);
     setStatus(null);
+    let ok = false;
     try {
       const res = await fetch("/api/admin/site", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(site),
+        body: JSON.stringify(toSave),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "No se pudo guardar.");
       setSite(data);
       setSaved(JSON.stringify(data));
-      setStatus({ kind: "ok", text: "¡Guardado! Ya se ve en la web." });
+      setStatus({ kind: "ok", text: okText });
+      ok = true;
     } catch (e) {
       setStatus({ kind: "error", text: e instanceof Error ? e.message : "No se pudo guardar." });
     }
     setSaving(false);
+    return ok;
   }
 
   async function logout() {
@@ -209,10 +214,13 @@ export function AdminPanel() {
                 setSite((prev) => prev && { ...prev, products: prev.products.map((x, j) => (j === editing ? fn(x) : x)) })
               }
               onBack={() => setEditing(null)}
-              onDelete={() => {
-                if (!confirm(`¿Borrar "${site.products[editing].name || "este producto"}"? Se puede ocultar en vez de borrarlo.`)) return;
-                update({ products: site.products.filter((_, j) => j !== editing) });
+              onDelete={async () => {
+                const name = site.products[editing].name || "este producto";
+                if (!confirm(`¿Borrar "${name}"?\n\nSe saca de la web al toque y no se puede deshacer.\n(Si solo querés que no se vea por un tiempo, cancelá y destildá "Visible en la web".)`)) return;
+                const next = { ...site, products: site.products.filter((_, j) => j !== editing) };
                 setEditing(null);
+                setSite(next);
+                await save(next, `Listo: "${name}" se borró de la web.`);
               }}
             />
           ))}
@@ -232,7 +240,7 @@ export function AdminPanel() {
                 Descartar
               </button>
             )}
-            <button className="btn btn-gold adm-btn-sm" disabled={!dirty || saving} onClick={save}>
+            <button className="btn btn-gold adm-btn-sm" disabled={!dirty || saving} onClick={() => save()}>
               {saving ? "Guardando…" : "Guardar cambios"}
             </button>
           </div>

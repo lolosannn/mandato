@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/CartProvider";
 import { SiteProvider } from "@/components/SiteProvider";
 import { HideOnAdmin } from "@/components/HideOnAdmin";
 import { VisitTracker } from "@/components/VisitTracker";
+import { ImageGuard } from "@/components/ImageGuard";
 import { getSite } from "@/lib/store";
 import { toPublic } from "@/lib/site";
 import { Header } from "@/components/Header";
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteProvider site={site}>
           <CartProvider>
             <VisitTracker />
+            <ImageGuard />
             <Header />
             <main>{children}</main>
             <HideOnAdmin>
