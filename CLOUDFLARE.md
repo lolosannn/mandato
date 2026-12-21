@@ -5,7 +5,8 @@ edita desde el panel (productos, portada, fotos, pedidos, visitas) se guarda en
 **R2**, el almacenamiento de Cloudflare (gratis hasta 10 GB).
 
 Límites del plan gratis, de sobra para Mandato: 100.000 visitas a páginas por día,
-3.000 minutos de armado (build) por mes y 10 GB en R2.
+3.000 minutos de armado (build) por mes (cada deploy tarda unos pocos minutos, o sea
+varios cientos de deploys por mes) y 10 GB en R2.
 
 ## 1. Crear la cuenta y el almacenamiento (una sola vez)
 
@@ -21,6 +22,8 @@ Límites del plan gratis, de sobra para Mandato: 100.000 visitas a páginas por 
    - **Production branch:** `main`
    - **Build command:** `npx opennextjs-cloudflare build`
    - **Deploy command:** `npx opennextjs-cloudflare deploy`
+   Ojo: Cloudflare a veces completa solo `npm run build` y `npx wrangler deploy`.
+   Así **no anda**: hay que poner los dos comandos de arriba (Settings → Build).
 3. **Deploy.** Queda en `https://mandato.<tu-cuenta>.workers.dev`.
 4. Para no gastar minutos de build con cada cambio: **Settings → Build → Branch control**
    → destildar **Enable non-production branch builds**. Así solo se publica lo que
