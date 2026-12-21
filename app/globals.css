@@ -3750,6 +3750,30 @@ select.input {
   display: flex;
   gap: 18px;
 }
+/* Celular: marca y "Salir" arriba; las pestañas abajo, todas a la vista. */
+@media (max-width: 760px) {
+  .adm-top-row {
+    gap: 0 16px;
+    padding-top: 12px;
+  }
+  .adm-top-actions {
+    margin-left: auto;
+  }
+  .adm-tabs {
+    order: 3;
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    overflow: visible;
+    margin: 8px 0 0;
+  }
+  .adm-tabs button {
+    padding: 12px 4px;
+    font-size: 14px;
+    text-align: center;
+  }
+}
 .adm-link {
   background: none;
   border: 0;
