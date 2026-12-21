@@ -20,10 +20,10 @@ varios cientos de deploys por mes) y 10 GB en R2.
 2. Configuración:
    - **Project name:** `mandato` (tiene que coincidir con `wrangler.jsonc`)
    - **Production branch:** `main`
-   - **Build command:** `npx opennextjs-cloudflare build`
-   - **Deploy command:** `npx opennextjs-cloudflare deploy`
-   Ojo: Cloudflare a veces completa solo `npm run build` y `npx wrangler deploy`.
-   Así **no anda**: hay que poner los dos comandos de arriba (Settings → Build).
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+   (Son los que Cloudflare completa solo. También andan `npx opennextjs-cloudflare build`
+   y `npx opennextjs-cloudflare deploy`.)
 3. **Deploy.** Queda en `https://mandato.<tu-cuenta>.workers.dev`.
 4. Para no gastar minutos de build con cada cambio: **Settings → Build → Branch control**
    → destildar **Enable non-production branch builds**. Así solo se publica lo que
